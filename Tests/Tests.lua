@@ -1282,10 +1282,124 @@ local function CheckBuyback()
     local _, relativeTo, _, x, y = MerchantItem1:GetPoint(1)
     local placed = relativeTo == MerchantFrame and math.abs(x - container.FirstOffsetX) < 0.5 and math.abs(y - container.FirstOffsetY) < 0.5
     Add(placed and 'PASS' or 'FAIL', ('buyback slot 1 at %s, %s from the window\'s top left'):format(tostring(x), tostring(y)))
+    Add(not KrowiEVU_MerchantResizeGrip:IsShown() and 'PASS' or 'FAIL', 'resize grip ' .. (KrowiEVU_MerchantResizeGrip:IsShown() and 'shown on Buyback' or 'hidden on Buyback'))
+end
+
+-- [[ Window mover and resize grip ]] --
+-- Moving the window (#138) and sizing the grid with the corner grip (#139), through the functions the drags call: the kit
+-- cannot drag. Gui/WindowMover.lua stores a spot as the window's top-left offset from UIParent's top-left.
+local windowMover = addon.Gui.WindowMover
+local merchantFrameGui = addon.Gui.MerchantFrame
+local windowSpot -- {X, Y} the move step put the window at
+
+local function GetTopLeft()
+    local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+    return MerchantFrame:GetLeft(), MerchantFrame:GetTop() - UIParent:GetTop() * ratio
+end
+
+local function IsNear(a, b)
+    return a and b and math.abs(a - b) < 1
+end
+
+local function CheckWindowAt(x, y, what)
+    local left, top = GetTopLeft()
+    Add(IsNear(left, x) and IsNear(top, y) and 'PASS' or 'FAIL', ('window %s: top-left at %.1f, %.1f, expected %.1f, %.1f'):format(what, left or -1, top or -1, x, y))
+end
+
+local function CheckWindowOnScreen()
+    local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+    local left, top = GetTopLeft()
+    local onScreen = left + MerchantFrame:GetWidth() >= 39 and left <= UIParent:GetWidth() * ratio - 39 and top <= 0.5 and top >= 19 - UIParent:GetHeight() * ratio
+    Add(onScreen and 'PASS' or 'FAIL', ('window clamped: top-left at %.1f, %.1f, %dx%d, screen %dx%d'):format(left, top, MerchantFrame:GetWidth(), MerchantFrame:GetHeight(), UIParent:GetWidth() * ratio, UIParent:GetHeight() * ratio))
+end
+
+local function CheckWindowEnvironment()
+    Add(not MerchantFrame:IsProtected() and 'PASS' or 'FAIL', 'MerchantFrame is ' .. (MerchantFrame:IsProtected() and 'protected: moving it in combat would be blocked' or 'not protected'))
+    local otherMover = windowMover.GetOtherMover()
+    Note('other window mover: ' .. (otherMover or 'none') .. (otherMover and ' (it drags; Make Window Movable greyed out)' or ''))
+end
+
+-- The window's size against SetMerchantFrameSize's formula, its top-left where it was, and the grip in the corner
+local function CheckGripGrid(numColumns, numRows, topLeft)
+    local profile = addon.Options.db.profile
+    Add(profile.NumColumns == numColumns and profile.NumRows == numRows and 'PASS' or 'FAIL', ('grid %dx%d (columns x rows), expected %dx%d'):format(profile.NumColumns, profile.NumRows, numColumns, numRows))
+    local width, height = merchantFrameGui.GetMerchantInfoSize(numColumns, numRows, paging:IsShown())
+    Add(IsNear(MerchantFrame:GetWidth(), width) and IsNear(MerchantFrame:GetHeight(), height) and 'PASS' or 'FAIL', ('window %dx%d, expected %dx%d'):format(MerchantFrame:GetWidth(), MerchantFrame:GetHeight(), width, height))
+    CheckWindowAt(topLeft[1], topLeft[2], 'top-left kept')
+    local grip = KrowiEVU_MerchantResizeGrip
+    local inCorner = grip:IsVisible() and IsNear(grip:GetRight(), MerchantFrame:GetRight() - 3) and IsNear(grip:GetBottom(), MerchantFrame:GetBottom() + 3)
+    Add(inCorner and 'PASS' or 'FAIL', 'resize grip ' .. (inCorner and 'shown in the bottom-right corner' or ('not in the corner (shown: ' .. tostring(grip:IsVisible()) .. ')')))
+end
+
+local dragTarget, dragStart, OnDragTargetEnter -- The kit's drag (below); OnDragTargetEnter is set with the runner
+
+-- A drag step that gave up (no mouse within MOUSE_WAIT): the window stops following the cursor, the target goes
+local function EndDrag()
+    windowMover.StopMoving()
+    if dragTarget then
+        dragTarget:Hide()
+    end
+end
+
+-- checkFit: the window must end inside the screen, unless the grid already went past it before the step
+local function GripStep(name, text, getGrid, checkFit)
+    local topLeft, numColumns, numRows, fitBefore
+    return {
+        Name = name,
+        Text = text,
+        Run = function()
+            EndDrag()
+            local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+            fitBefore = MerchantFrame:GetRight() <= UIParent:GetRight() * ratio + 1 and MerchantFrame:GetBottom() >= -1
+            topLeft = { GetTopLeft() }
+            numColumns, numRows = getGrid()
+            numColumns, numRows = merchantFrameGui.ClampGrid(numColumns, numRows)
+            merchantFrameGui.ResizeTo(numColumns, numRows)
+        end,
+        Check = function()
+            CheckMerchantTab()
+            CheckGripGrid(numColumns, numRows, topLeft)
+            if checkFit then
+                local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+                local right, bottom, screenRight = MerchantFrame:GetRight(), MerchantFrame:GetBottom(), UIParent:GetRight() * ratio
+                local fits = right <= screenRight + 1 and bottom >= -1
+                local columnWidth, rowHeight = merchantFrameGui.GetGridStep()
+                local noRoomLeft = right + columnWidth > screenRight + 1 or bottom - rowHeight < -1 -- One more would not fit
+                if fitBefore then
+                    Add(fits and noRoomLeft and 'PASS' or 'FAIL', ('window inside the screen and no room for one more column or row: right %d of %d, bottom %d'):format(right, screenRight, bottom))
+                else
+                    Note(('the grid was already past the screen before this step: right %d of %d, bottom %d'):format(right, screenRight, bottom))
+                end
+            end
+        end,
+    }
+end
+
+-- [[ A drag by the kit ]] --
+-- The mouse-down the window's own hook gets, then the kit moves the mouse onto a target 150 px away: the window follows
+-- (StartMoving), and the target's OnEnter gives the mouse-up. Checks the window moved with the cursor and the spot stored.
+local function GetDragTarget()
+    if not dragTarget then
+        dragTarget = CreateFrame('Frame', nil, UIParent)
+        dragTarget:SetFrameStrata('FULLSCREEN_DIALOG')
+        dragTarget:SetSize(24, 24)
+        -- No OnEnter: while a frame is being moved the game sends none to other frames (Mists, 2026-11-28), so the target
+        -- watches the cursor itself
+        dragTarget:SetScript('OnUpdate', function(self)
+            local scale = UIParent:GetEffectiveScale()
+            local cursorX, cursorY = GetCursorPosition()
+            local centerX, centerY = self:GetCenter()
+            if math.abs(cursorX / scale - centerX) < 4 and math.abs(cursorY / scale - centerY) < 4 then
+                OnDragTargetEnter()
+            end
+        end)
+        dragTarget:Hide()
+    end
+    return dragTarget
 end
 
 -- [[ Choices ]] --
-local CUSTOM_FILTERS = { 'TRANSMOG', 'MOUNTS', 'PETS', 'TOYS', 'RECIPES', 'TRANSMOG_SETS', 'ILLUSIONS', 'HOUSING' }
+local CUSTOM_FILTERS = {'TRANSMOG', 'MOUNTS', 'PETS', 'TOYS', 'RECIPES', 'TRANSMOG_SETS', 'ILLUSIONS', 'HOUSING' }
 
 -- The custom filter that keeps the most items while still leaving some out
 local function PickFilter()
@@ -1394,6 +1508,8 @@ local function Restore()
     KrowiEVU_Filters.LastFilter = saved.LastFilter
     addon.Options.db.profile.HighlightOptionsButton = saved.HighlightOptionsButton
     KrowiEVU_OptionsButton:UpdateHighlight()
+    EndDrag()
+    windowMover.SetState(saved.Window)
 end
 
 -- The gear's first-time highlight (a fresh install): shown and pulsing while HighlightOptionsButton is set, gone and the
@@ -1419,6 +1535,11 @@ steps = {
         Text = 'the window as it opened',
         Run = function()
             Note(run.OnOpen and 'started as the vendor opened: this is the first draw' or 'started at an open vendor: not its first draw')
+            local spot = windowMover.GetPosition()
+            if spot then -- A moved or remembered spot: the window opened there (#138)
+                local x, y = windowMover.Clamp(spot.X, spot.Y)
+                CheckWindowAt(x, y, 'at its moved spot')
+            end
             -- Every item's data, for the tooltip reads of the known step: an item a Hide collected option hides is never drawn
             for index = 1, GetMerchantNumItems() do
                 local itemId = GetMerchantItemID(index)
@@ -1644,6 +1765,111 @@ steps = {
         Check = CheckHighlight,
     },
     {
+        -- What a drag stores, 100 px right and down of where the window is (#138)
+        Name = 'window-move',
+        Text = 'the window moved 100 px right and down',
+        Run = function()
+            local left, top = GetTopLeft()
+            windowSpot = { left + 100, top - 100 }
+            windowMover.SetPosition(windowSpot[1], windowSpot[2])
+            windowMover.Apply()
+        end,
+        Check = function()
+            CheckWindowAt(windowSpot[1], windowSpot[2], 'moved')
+            CheckWindowEnvironment()
+            local point = windowMover.GetBlizzardPoint()
+            Note('Blizzard\'s point: ' .. (point and ('%s %s %.1f, %.1f'):format(point[1], point[3], point[4], point[5]) or 'none recorded'))
+        end,
+    },
+    {
+        -- The panel manager re-places the window at Blizzard's point; the post-hook on UpdateUIPanelPositions then runs Apply.
+        -- The test cannot run the panel manager (from addon code that would lay out every panel tainted), so it sets the point.
+        Name = 'window-reapply',
+        Text = 'the window put back after Blizzard placed it again',
+        Run = function()
+            local point = windowMover.GetBlizzardPoint()
+            if not point then
+                return 'no point from Blizzard recorded this session'
+            end
+            if InCombatLockdown() and MerchantFrame:IsProtected() then
+                return 'the window is protected in combat'
+            end
+            MerchantFrame:ClearAllPoints()
+            MerchantFrame:SetPoint(unpack(point))
+            windowMover.Apply()
+        end,
+        Check = function()
+            CheckWindowAt(windowSpot[1], windowSpot[2], 'after a layout')
+        end,
+    },
+    {
+        Name = 'window-drag',
+        Text = 'the window dragged by its background (the kit moves the mouse 150 px)',
+        Wait = 'drag',
+        Run = function()
+            local otherMover = windowMover.GetOtherMover()
+            if otherMover then
+                return otherMover .. ' drags the window here; this addon\'s own drag is not used'
+            end
+            -- A press without a move first: the window stays and nothing new is stored
+            local before, beforeLeft, beforeTop = windowMover.GetPosition(), GetTopLeft()
+            windowMover.OnMouseDown(MerchantFrame, 'LeftButton')
+            windowMover.OnMouseUp(MerchantFrame, 'LeftButton')
+            local afterLeft, afterTop = GetTopLeft()
+            local still = IsNear(beforeLeft, afterLeft) and IsNear(beforeTop, afterTop) and windowMover.GetPosition() == before
+            Add(still and 'PASS' or 'FAIL', 'a click on the background ' .. (still and 'leaves the window and its spot alone' or 'moved the window or stored a spot'))
+            -- The drag: a target 150 px beside the cursor, the way back if that leaves the screen
+            local scale = UIParent:GetEffectiveScale()
+            local cursorX, cursorY = GetCursorPosition()
+            cursorX, cursorY = cursorX / scale, cursorY / scale
+            local dx = cursorX + 150 < UIParent:GetWidth() - 20 and 150 or -150
+            local target = GetDragTarget()
+            target:ClearAllPoints()
+            target:SetPoint('CENTER', UIParent, 'BOTTOMLEFT', cursorX + dx, cursorY)
+            target:Show()
+            dragStart = { Left = afterLeft, Top = afterTop, X = cursorX, Y = cursorY }
+            windowMover.OnMouseDown(MerchantFrame, 'LeftButton')
+            if not windowMover.IsMoving() then
+                target:Hide()
+                return 'the window did not start moving (Make Window Movable off, or the window is not movable)'
+            end
+        end,
+        Check = function()
+            local scale = UIParent:GetEffectiveScale()
+            local cursorX, cursorY = GetCursorPosition()
+            cursorX, cursorY = cursorX / scale, cursorY / scale
+            local left, top = GetTopLeft()
+            local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+            local movedX, movedY = (left - dragStart.Left) / ratio, (top - dragStart.Top) / ratio
+            local cursorDx, cursorDy = cursorX - dragStart.X, cursorY - dragStart.Y
+            local followed = math.abs(movedX - cursorDx) < 3 and math.abs(movedY - cursorDy) < 3 and math.abs(cursorDx) > 50
+            Add(followed and 'PASS' or 'FAIL', ('window moved %.1f, %.1f with the cursor\'s %.1f, %.1f'):format(movedX, movedY, cursorDx, cursorDy))
+            windowSpot = { left, top } -- The currency step checks the window stays here when the character window opens
+            local spot = windowMover.GetPosition()
+            if spot then
+                local x, y = windowMover.Clamp(spot.X, spot.Y)
+                Add(IsNear(x, left) and IsNear(y, top) and 'PASS' or 'FAIL', ('dragged spot stored at %.1f, %.1f, window at %.1f, %.1f'):format(x, y, left, top))
+            else
+                Add('FAIL', 'dragged spot not stored')
+            end
+            local point, relativeTo, relativePoint = MerchantFrame:GetPoint(1)
+            Add(point == 'TOPLEFT' and relativeTo == UIParent and relativePoint == 'TOPLEFT' and 'PASS' or 'FAIL', ('window anchored %s to UIParent %s after the drag'):format(tostring(point), tostring(relativePoint)))
+        end,
+    },
+    GripStep('grip-grow', 'resize grip: one column and one row more', function()
+        local profile = addon.Options.db.profile
+        return profile.NumColumns + 1, profile.NumRows + 1
+    end),
+    GripStep('grip-shrink', 'resize grip: back to the grid as it was', function()
+        return saved.Columns, saved.Rows
+    end),
+    GripStep('grip-max', 'resize grip: as large as fits on the screen', function()
+        return 99, 99
+    end, true),
+    GripStep('grip-back', 'resize grip: back to the grid as it was', function()
+        return saved.Columns, saved.Rows
+    end),
+    {
         Name = 'currency',
         Text = 'click a currency in the token banner',
         Wait = 'currency',
@@ -1659,7 +1885,40 @@ steps = {
             end
             characterShownBefore = CharacterFrame:IsShown()
         end,
-        Check = CheckCurrencyClick,
+        Check = function()
+            CheckCurrencyClick()
+            -- The character window opened through Blizzard's panel manager, which placed the vendor window again: the
+            -- post-hook on UpdateUIPanelPositions put it back at its moved spot (#138)
+            if CharacterFrame:IsShown() and not characterShownBefore and windowSpot then
+                CheckWindowAt(windowSpot[1], windowSpot[2], 'kept after the character window opened beside it')
+            end
+        end,
+    },
+    {
+        Name = 'window-clamp',
+        Text = 'a spot far off the screen',
+        Run = function()
+            windowMover.SetPosition(-5000, 5000)
+            windowMover.Apply()
+        end,
+        Check = CheckWindowOnScreen,
+    },
+    {
+        Name = 'window-reset',
+        Text = 'Reset Position',
+        Run = function()
+            windowMover.Reset()
+        end,
+        Check = function()
+            local point = windowMover.GetBlizzardPoint()
+            if point then
+                local p, relativeTo, relativePoint, x, y = MerchantFrame:GetPoint(1)
+                local back = p == point[1] and relativeTo == point[2] and relativePoint == point[3] and IsNear(x, point[4]) and IsNear(y, point[5])
+                Add(back and 'PASS' or 'FAIL', ('window at Blizzard\'s point again: %s %s %.1f, %.1f'):format(tostring(p), tostring(relativePoint), x or -1, y or -1))
+            end
+            local stored = windowMover.GetPosition() or addon.Options.db.profile.Window.Position
+            Add(not stored and 'PASS' or 'FAIL', 'moved spot ' .. (stored and 'still stored' or 'forgotten'))
+        end,
     },
     {
         Name = 'repair',
@@ -1775,6 +2034,9 @@ local ASK_KIT = {
     merchant = function(kit)
         return kit.ClickAt and kit.ClickAt(MerchantFrameTab1) or false
     end,
+    drag = function(kit)
+        return dragTarget and dragTarget:IsShown() and kit.HoverAt and kit.HoverAt(dragTarget) or false
+    end,
 }
 local askedKit, askError
 
@@ -1794,6 +2056,17 @@ local function Continue(delay)
         waitTimer = nil
     end
     After(delay or MOUSE_SETTLE, Capture)
+end
+
+-- The kit's mouse reached the drag target: the mouse-up the window's own hook would get (the target is shown only while
+-- the drag step waits)
+function OnDragTargetEnter()
+    if waitingFor ~= 'drag' then
+        return
+    end
+    windowMover.OnMouseUp(MerchantFrame, 'LeftButton')
+    dragTarget:Hide()
+    Continue()
 end
 
 local function Wait(what)
@@ -2076,6 +2349,7 @@ function tests.Start(onOpen)
         MarkCollected = CopyTable(filters.db.profile.MarkCollected), -- Enabled may be nil: it then follows Already Known
         Sort = CopyTable(filters.db.profile.Sort),
         HighlightOptionsButton = profile.HighlightOptionsButton,
+        Window = windowMover.GetState(),
     }
 
     run = { Time = date('%Y-%m-%d %H:%M:%S'), Steps = {}, OnOpen = onOpen }
