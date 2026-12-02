@@ -19,8 +19,8 @@
       "Write(//e/World of Warcraft Addon Development/wow-ui-source/**)"
     ],
     "additionalDirectories": [
-      "../wow-ui-source/",
-      "../Krowi_ClaudeKit/"
+      "E:/World of Warcraft Addon Development/wow-ui-source/",
+      "E:/World of Warcraft Addon Development/Krowi_ClaudeKit/"
     ]
   },
   "worktree": {
