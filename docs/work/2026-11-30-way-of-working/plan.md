@@ -1,5 +1,5 @@
 # Plan: Krowi_ExtendedVendorUI's layer of the way of working
-Brief: [brief.md](brief.md). Status: draft, waits for Krowi's OK (harness work, the kit's stricter rule)
+Brief: [brief.md](brief.md). Status: approved (Krowi, 2026-12-02: "plan ok")
 
 ## Departures from the signed brief (need your OK with this plan)
 
@@ -30,7 +30,7 @@ Brief: [brief.md](brief.md). Status: draft, waits for Krowi's OK (harness work, 
 5. Run the proof below; commit by explicit path, one commit per step; push the branch; open the PR.
 6. `/code-review` on the diff; fix or list the findings in the PR.
 7. Merge comes back to you (the guard asks at `gh pr merge`, harness).
-8. After the merge, in the main checkout: check that its uncommitted `.claude/settings.json` is byte-identical to `main`'s (`git hash-object`), restore it, `git pull --ff-only`. Then remove this worktree from a later session.
+8. After the merge, in the main checkout: check that its uncommitted `.claude/settings.json` matches `main`'s apart from the final newline the review removed (`git diff -w`, nothing else), restore it, `git pull --ff-only`. Then remove this worktree from a later session.
 
 ## Risks
 
