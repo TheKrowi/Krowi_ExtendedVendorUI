@@ -61,8 +61,8 @@ For one pass per client, run `.claude/tools/Run-GameTests.ps1 -Client <client>` 
 
 ## Git and release
 
-- How work moves through this repo (areas of concern, checks before a merge, the release order) is in `docs/sdlc-playbook.md`, which builds on the kit's `krowi:process-issue`.
-- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_ExtendedVendorUI`); merging is not among them (Krowi, 2026-12-02). A reporter's issue gets a comment only from the closing routine (once the fix is on `main`: closed as completed, one line naming the commit and the version it ships in) or when Krowi asks. Comments and reviews on an outside contributor's pull request still ask.
+- How work moves through this repo (areas of concern, checks before a merge, the release order) is in `docs/sdlc-playbook.md`, which builds on the kit's `WowPlaybook.md`.
+- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_ExtendedVendorUI`, and merge the session's own PR as `WowPlaybook.md` says) (Krowi, 2026-12-02). An outside contributor's pull request is merged only on Krowi's word. A reporter's issue gets a comment only from the closing routine (once the fix is on `main`: closed as completed, one line naming the commit and the version it ships in) or when Krowi asks. Comments and reviews on an outside contributor's pull request still ask.
 - `main` is the only long-lived branch and the release branch. Releases used to be cut on `dev` and merged to `main` through a "Dev" pull request (#84, #86); `dev` was merged into `main` and removed on 2026-10-18.
 - Versions are `major.minor` (22.1) and ship as stable, `--stability stable`: no GitHub release has ever been a pre-release.
 - The release gate is `.claude/release-gate.ps1` (what it needs and the release order: `docs/sdlc-playbook.md`, *Project adaptation*, "Releases, test target and production"). The first `/kevutest` run on the live WoW Forever client (`_forever_`, product `wowf`) passed on 2026-11-05 with 24.3.
@@ -70,7 +70,7 @@ For one pass per client, run `.claude/tools/Run-GameTests.ps1 -Client <client>` 
 
 ## Known debt (verified 2026-10-15, updated 2026-10-29)
 
-Each entry has a draft work item in `docs/work/2026-10-29-<slug>/` (intent with exploration steps); take one through `krowi:process-issue` and drop its line here when it is done. Done on 2026-10-29: `search-npc-name-secret`, `classic-currency-click`, `inventory-slot-info` (with the reagent bag slot the taint review found), `options-button-arrow`, `illusions-hide-collected`, `dead-code`.
+Each entry has a draft work item in `docs/work/2026-10-29-<slug>/` (intent with exploration steps); take one through `docs/sdlc-playbook.md` and drop its line here when it is done. Done on 2026-10-29: `search-npc-name-secret`, `classic-currency-click`, `inventory-slot-info` (with the reagent bag slot the taint review found), `options-button-arrow`, `illusions-hide-collected`, `dead-code`.
 
 - Retail's new-player tutorial points its buy-items arrow at Blizzard's `MerchantItem2` (live `Blizzard_NewPlayerExperience/Blizzard_TutorialTutorials.lua:2397`), which is hidden on the merchant tab; with Direction Rows the addon's slot 2 sits in the same place (`tutorial-buy-arrow`).
 - Transmog Loot Helper (its `integrations/Krowi_ExtendedVendorUI.lua` and `app:MerchantOverlay`, v12.1.5-02) reaches only the first 99 slots of a larger grid; reported to its author on #97 (`tlh-slot-limit`).
