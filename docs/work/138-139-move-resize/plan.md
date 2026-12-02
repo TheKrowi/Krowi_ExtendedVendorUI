@@ -77,3 +77,6 @@ Spec: [spec.md](spec.md). Status: done (accepted by Krowi, 2026-11-28)
   - Every step is screenshotted with its banner. `Restore` puts back the position (session and saved), Remember, Rows and Columns.
 - By hand at the look gate (Retail first, then a Classic client): drag the window, open the character window and bags beside it, switch to Buyback and back, reopen at another vendor, `/reload` with Remember on and off, Reset. Drag the grip both ways in Snap and Outline. Repeat with BlizzMove on (Krowi on Frostmane) and with the vendor window disabled in BlizzMove.
 - `Read-GameErrors.ps1` after each `/reload`. `Find-DeprecatedApi.ps1`. `krowi:taint-reviewer` and `/code-review` on the branch. Full `/kevutest` on Retail, Mists, Anniversary, Forever and Era.
+
+## Follow-ups
+Check after: 2026-12-16 | Done when: 24.7 released at least 14 days, no new Lua error from WindowMover or ResizeGrip, no player report of it | evidence: Read-GameErrors.ps1, Get-ProjectFeedback.ps1
