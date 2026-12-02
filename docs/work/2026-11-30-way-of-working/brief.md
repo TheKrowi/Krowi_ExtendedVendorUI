@@ -1,6 +1,6 @@
 # Brief: Krowi_ExtendedVendorUI's layer of the way of working
 Asked by Krowi (maintainer). Source: idea (session of 2026-11-30, "make the process in this repo more autonomous").
-Status: signed (Krowi, 2026-12-02)
+Status: done (2026-12-02; signed by Krowi 2026-12-02, merged in #145, `d985c8d`)
 
 Builds on the global `ai-native-sdlc` skill (`claude-global`) and the kit's `krowi:process-issue` as merged in `Krowi_ClaudeKit` #33 (`5a7a934`, 2026-12-02).
 
