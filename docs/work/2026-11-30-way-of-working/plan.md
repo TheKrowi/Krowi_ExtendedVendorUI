@@ -18,7 +18,7 @@ Brief: [brief.md](brief.md). Status: approved (Krowi, 2026-12-02: "plan ok")
   - The `--stability stable` bullet stays as it is.
   - New bullet: the D2-A `gh` writes rule.
 - `CLAUDE.md`, *Testing in game*: unchanged (how to run the tools); the playbook's *Feedback loop* points to it.
-- `docs/work/138-139-move-resize/plan.md`: a `## Follow-ups` section with `Check after: 2026-12-16 | Done when: 24.7 released at least 14 days, no new Lua error from WindowMover or ResizeGrip, no player report of it | evidence: Read-GameErrors.ps1, Get-ProjectFeedback.ps1`.
+- `docs/work/138-139-move-resize/plan.md`: a `## Follow-ups` section with one follow-up dated 2026-12-16: 24.7 released at least 14 days, no new Lua error from WindowMover or ResizeGrip, no player report of it (evidence: `Read-GameErrors.ps1`, `Get-ProjectFeedback.ps1`).
 - `.claude/settings.json`: the main checkout's rewrite (D4): keys reordered, 2-space indent, plus two allow rules for `.claude\tools\Read-GameTests.ps1` (bare and with arguments). Compared with `diff -w` on 2026-12-02: nothing else differs.
 
 ## Order of work
@@ -51,4 +51,4 @@ Brief: [brief.md](brief.md). Status: approved (Krowi, 2026-12-02: "plan ok")
 
 ## Follow-ups
 
-Check after: 2026-12-16 | Done when 2 | the kit's SessionStart hook lists the 138-139 line in a session started on or after that date
+Check after: 2026-12-16 | Done when 2 | the kit's SessionStart hook lists the 138-139 line in a session started on or after that date | proven 2026-12-02 (hook run against the main checkout at d985c8d with its frozen clock: KROWI_TODAY=2026-12-15 lists nothing, 2026-12-16 lists the 138-139 line)
