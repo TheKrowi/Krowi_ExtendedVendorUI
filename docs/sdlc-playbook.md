@@ -6,7 +6,7 @@ Builds on: `Krowi_ClaudeKit/WowPlaybook.md`. This file only adds to it or makes 
 
 - **Integration branch and remote:** as `WowPlaybook.md`. The repo also takes outside pull requests (the `StefanoVe` remote is a contributor's fork).
 - **Work folder:** as `WowPlaybook.md`.
-- **Follow-ups:** place `docs/work/*/plan.md`; format `Check after: YYYY-MM-DD | Done when N | evidence`, the outcome appended to the line; hook `own Krowi_ClaudeKit/hooks/Show-FollowUps.ps1`.
+- **Follow-ups:** as `WowPlaybook.md`.
 - **Areas of concern:** as `WowPlaybook.md`, plus:
   - the taint-sensitive areas listed in `CLAUDE.md`, *Taint-sensitive areas*;
   - the 5 clients of the one TOC (Retail, Mists Classic, TBC Anniversary, WoW Forever, Classic Era), which take different branches at runtime (`CLAUDE.md`, *Clients and loading*);
