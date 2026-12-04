@@ -55,3 +55,13 @@
 ### Added (24.6)
 - Gear options Minimum item level and Maximum item level in the filter menu: weapons and armor outside the range are hidden (Retail, WoW Forever, Mists Classic)
 - German, French, Italian and Russian texts for the filter menu's Gear options
+
+### Added (24.7)
+- The vendor window can be moved: drag it by its background. Options, Window tab: Make Window Movable, Remember Window Position and Reset Position. With BlizzMove or MoveAny, those addons move the window and the remembered position still works
+- A grip in the vendor window's bottom-right corner: drag it to add or remove columns and rows
+
+### Changed (24.7)
+- Krowi_PopupDialog library updated to 2.1
+
+### Fixed (24.7)
+- After setting custom rows, columns, housing quantity or an item level with the mouse, the next text box in a game window takes letters again (such as the box where you type DELETE)

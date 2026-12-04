@@ -5,7 +5,7 @@ KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-27 22-37-04 ]] --
+-- [[ Exported at 2026-12-04 08-10-13 ]] --
 L["Are you sure you want to hide the options button?"] = [=[Are you sure you want to hide the options button?
 The options button can be shown again via {gameMenu} {arrow} {interface} {arrow} {addOns} {arrow} {addonName} {arrow} {general} {arrow} {options}]=]
 L["Arsenals"] = true
@@ -42,6 +42,8 @@ L["Housing Quantity"] = true
 L["Icon Left click"] = "Open Merchant Window Options"
 L["Icon Right click"] = "Open Options"
 L["Illusions"] = "Illusions (experimental)"
+L["Make Window Movable"] = true
+L["Make Window Movable Desc"] = "Lets you drag the vendor window by its background to a place of your choice. Blizzard's other windows still open beside its old place."
 L["Mark collected items"] = true
 L["Mark collected items Desc"] = "Marks the collected items that the Hide collected options leave in the vendor list. On by default while Already Known is loaded."
 L["Mark color"] = "Color"
@@ -56,6 +58,8 @@ L["Maximum purchase"] = true
 L["Minimum item level"] = true
 L["Minimum quality"] = true
 L["Mounts"] = true
+L["Movable"] = true
+L["Moved by other addon"] = "{addon} moves the vendor window. Its own settings decide whether it can be dragged."
 L["Need"] = true
 L["Nothing to repair"] = true
 L["Only show"] = true
@@ -104,10 +108,17 @@ There are no options.]=]
 L["Plugin_TransmogLootHelper_Name"] = "Transmog Loot Helper"
 L["Recipes"] = true
 L["Recipes my other characters know"] = true
+L["Remember Window Position"] = true
+L["Remember Window Position Desc"] = "Opens the vendor window where you last moved it, also after a reload or logout, on all your characters. Without it, a moved window stays there until the next reload. Turning it off puts the window back where Blizzard places it."
 L["RememberFilter"] = "Remember filter"
 L["RememberSearch"] = "Remember search"
 L["RememberSearchBetweenVendors"] = "Remember search between vendors"
 L["Repair all items with guild money"] = true
+L["Reset Position"] = true
+L["Reset Position Desc"] = "Puts the vendor window back where Blizzard places it."
+L["Reset Position other addon"] = "{addon} keeps a window it moved this session where it is until you reload."
+L["Resize grip"] = "Resize"
+L["Resize grip Desc"] = "Drag to add or remove columns and rows."
 L["Reverse order"] = true
 L["Rows"] = true
 L["Rows first"] = true
@@ -131,17 +142,6 @@ L["Token Banner"] = true
 L["Token Format"] = true
 L["Toys"] = true
 L["Vendor has"] = true
+L["Window"] = true
 L["You can afford"] = true
 L["You can fit"] = true
-L["Window"] = true
-L["Movable"] = true
-L["Make Window Movable"] = true
-L["Make Window Movable Desc"] = "Lets you drag the vendor window by its background to a place of your choice. Blizzard's other windows still open beside its old place."
-L["Moved by other addon"] = "{addon} moves the vendor window. Its own settings decide whether it can be dragged."
-L["Remember Window Position"] = true
-L["Remember Window Position Desc"] = "Opens the vendor window where you last moved it, also after a reload or logout, on all your characters. Without it, a moved window stays there until the next reload. Turning it off puts the window back where Blizzard places it."
-L["Reset Position"] = true
-L["Reset Position Desc"] = "Puts the vendor window back where Blizzard places it."
-L["Reset Position other addon"] = "{addon} keeps a window it moved this session where it is until you reload."
-L["Resize grip"] = "Resize"
-L["Resize grip Desc"] = "Drag to add or remove columns and rows."
