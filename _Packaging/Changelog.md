@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 ## 24.8
 ### Fixed
-- With ElvUI, items in the vendor window no longer show a black square instead of their icon the first time you open a vendor after logging in, or after making the window larger
+- With ElvUI, items in the vendor window show their icons again instead of a black square
 
 ## 24.7 - 2026-12-04
 ### Added

@@ -90,6 +90,21 @@ local function ElvSkinItemSlot(item)
 	icon:Point('TOPLEFT', 1, -1)
 	icon:Point('BOTTOMRIGHT', -1, 1)
 
+	-- Merchant.lua:96 in v16.04: since 12.1.7 the item button masks its icon (live ItemButtonTemplate.xml:19, .lua:17-19), and
+	-- the StripTextures above emptied that mask, which hides the icon for good (#151). ElvUI before v16.04 lacks the step.
+	if skins.HandleItemButtonCrop then
+		skins:HandleItemButtonCrop(button)
+	elseif isModern and button.Mask then
+		icon:RemoveMaskTexture(button.Mask)
+		local normalTexture, pushedTexture = button:GetNormalTexture(), button:GetPushedTexture()
+		if normalTexture then
+			normalTexture:RemoveMaskTexture(button.Mask)
+		end
+		if pushedTexture then
+			pushedTexture:RemoveMaskTexture(button.Mask)
+		end
+	end
+
 	if isModern then -- engine.Modern in ElvUI v16, missing before it
 		local questIcon = button.IconQuestTexture
 		questIcon:SetTexCoord(0, 1, 0, 1)
