@@ -156,7 +156,15 @@ local function CheckGrid()
                 if texture then
                     local icon = button.icon
                     local shows = type(texture) == 'number' and icon:GetTextureFileID() or icon:GetTexture()
-                    if shows ~= texture then
+                    -- A mask without a texture hides the icon though its texture is set (12.1.7's item button mask, #151)
+                    local emptyMask = false
+                    for m = 1, icon.GetNumMaskTextures and icon:GetNumMaskTextures() or 0 do
+                        local mask = icon:GetMaskTexture(m)
+                        if mask and not mask:GetTexture() and (mask.GetAtlas and mask:GetAtlas() or '') == '' then
+                            emptyMask = true
+                        end
+                    end
+                    if shows ~= texture or emptyMask then
                         tinsert(blank, i)
                     end
                 end
