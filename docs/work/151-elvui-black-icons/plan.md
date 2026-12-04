@@ -21,7 +21,8 @@ Brief: [brief.md](brief.md). Status: in progress
 - The icon check flags another plugin: it would show in the no-ElvUI runs; then it is a finding, not a reason to loosen the check.
 
 ## Proof
-- Reproduction (before the fix): _pending_
+- Reproduction (before the fix), Mists 5.5.4 (71089), ElvUI v16.00, commit 5b0bdb5, run of 2026-12-04 19:55:25: 216 passed, 1 failed. The `opened` step's icon check PASSED (4 slots): the window is drawn more than once while it opens, so the slots skinned after the first draw got their icons back before the check. The `grip-max` step FAILED: "icons: 22 of 31 filled slots lost their icon, slots 10-31", the slots the larger grid created and drew once; screenshot `H:\World of Warcraft\_classic_\Screenshots\WoWScrnShot_120426_195625.jpg` shows them as empty black squares with their names and prices, as in grilor's screenshot. The mechanism is proven; on Retail the first vendor after login evidently draws once (grilor's screenshot). Departure from the brief's evidence for Done when 1: the proof is the `grip-max` step (and every other step) as well as `opened`.
+- Reproduction on Retail: _pending ElvUI install_
 - After the fix: _pending_
 
 ## Follow-ups
