@@ -1195,7 +1195,25 @@
         "GAMEMENU_OPTIONS",
         "RETURN_TO_GAME",
         "MainMenuMicroButton",
-        "SETTINGS_CLOSE"
+        "SETTINGS_CLOSE",
+        "AchievementFrame",
+        "CALENDAR_FIRST_WEEKDAY",
+        "CALENDAR_WEEKDAY_NAMES",
+        "AchievementFrameBaseTab_OnClick",
+        "AchievementFrame_SetTabs",
+        "AchievementFrameTab1",
+        "AchievementFrameComparison",
+        "AchievementFrameMetalBorderLeft",
+        "AchievementFrameMetalBorderRight",
+        "AchievementFrameTab3",
+        "AchievementFrame_HideSearchPreview",
+        "AchievementFrameTab2",
+        "GetUIPanel",
+        "CreateCounter",
+        "SecureTypes",
+        "ConfirmationEditBoxMatches",
+        "FunctionUtil",
+        "tInsertUnique"
     ],
     "fsdeploy.nodes": [
         {
