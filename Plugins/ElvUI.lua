@@ -49,7 +49,8 @@ end
 
 -- ElvUI v16's merchant skin (ElvUI/Game/Shared/Skins/Merchant.lua, one file for every client) skins MerchantItem1 up to
 -- MERCHANT_ITEMS_PER_PAGE on each merchant update, on top of the skin above; until 22.2 that included this addon's slots.
--- The same steps, in the same order: on the first draw of each slot, after the skin above.
+-- The same steps, in the same order, after the skin above and before the slot is first drawn: the button's StripTextures
+-- clears every texture on it, the item icon included, which would stay blank until the slot is drawn again (#151).
 local QUEST_ICON = [[Interface\ContainerFrame\UI-Icon-QuestBang]] -- Merchant.lua:14
 
 local function ElvQuestIcon_SetTexture(iconQuest, texture)
@@ -88,6 +89,21 @@ local function ElvSkinItemSlot(item)
 	icon:ClearAllPoints()
 	icon:Point('TOPLEFT', 1, -1)
 	icon:Point('BOTTOMRIGHT', -1, 1)
+
+	-- Merchant.lua:96 in v16.04: since 12.1.7 the item button masks its icon (live ItemButtonTemplate.xml:19, .lua:17-19), and
+	-- the StripTextures above emptied that mask, which hides the icon for good (#151). ElvUI before v16.04 lacks the step.
+	if skins.HandleItemButtonCrop then
+		skins:HandleItemButtonCrop(button)
+	elseif isModern and button.Mask then
+		icon:RemoveMaskTexture(button.Mask)
+		local normalTexture, pushedTexture = button:GetNormalTexture(), button:GetPushedTexture()
+		if normalTexture then
+			normalTexture:RemoveMaskTexture(button.Mask)
+		end
+		if pushedTexture then
+			pushedTexture:RemoveMaskTexture(button.Mask)
+		end
+	end
 
 	if isModern then -- engine.Modern in ElvUI v16, missing before it
 		local questIcon = button.IconQuestTexture
@@ -242,13 +258,21 @@ function elv:Load()
     end)
 end
 
--- ElvUI skins at PLAYER_LOGIN, after this addon loads, so the page controls and the buyback fix wait for the first draw
+-- ElvUI skins at PLAYER_LOGIN, after this addon loads, so the page controls, the slots that exist and the buyback fix wait for
+-- the first draw, which calls this before it draws any slot
+local firstDrawDone
+local pendingItemSlots = {}
 function elv:OnFirstDraw()
     if not (doSkin and doSkin.Merchant) then
         return
     end
 
+    firstDrawDone = true
     SkinPageControls()
+    for _, item in ipairs(pendingItemSlots) do
+        ElvSkinItemSlot(item)
+    end
+    wipe(pendingItemSlots)
 
     if not isModern then
         -- ElvUI before v16 moved MerchantItem1-12 with PointXY in its Classic buyback hook (MerchantItemPoint); this hook comes after it
@@ -259,17 +283,24 @@ function elv:OnFirstDraw()
     end
 end
 
+-- A slot is created before it is drawn: skinned at once after the first draw began, else at the first draw
 function elv:OnItemSlotCreated(item)
-    if not (doSkin and doSkin.Merchant) or isModern then
+    if not (doSkin and doSkin.Merchant) then
         return
     end
-    SkinClassicItemSlot(item)
+    if not isModern then
+        SkinClassicItemSlot(item)
+    end
+    if firstDrawDone then
+        ElvSkinItemSlot(item)
+    else
+        tinsert(pendingItemSlots, item)
+    end
 end
 
 function elv:OnItemSlotUpdated(item, index)
     if not (doSkin and doSkin.Merchant) then
         return
     end
-    ElvSkinItemSlot(item)
     UpdateItemSlot(item, index)
 end

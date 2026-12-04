@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 24.8
+### Fixed
+- With ElvUI, items in the vendor window show their icons again instead of a black square
+
 ## 24.7 - 2026-12-04
 ### Added
 - The vendor window can be moved: drag it by its background. Options, Window tab: Make Window Movable, Remember Window Position and Reset Position. With BlizzMove or MoveAny, those addons move the window and the remembered position still works
