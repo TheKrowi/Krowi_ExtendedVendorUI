@@ -1,5 +1,5 @@
 # Plan: Krowi_ExtendedVendorUI's layer of the way of working
-Brief: [brief.md](brief.md). Status: approved (Krowi, 2026-12-02: "plan ok")
+Brief: [brief.md](brief.md). Status: done (2026-12-02, with the brief; approved by Krowi 2026-12-02: "plan ok"; the follow-up below is checked on 2026-12-16)
 
 ## Departures from the signed brief (need your OK with this plan)
 
