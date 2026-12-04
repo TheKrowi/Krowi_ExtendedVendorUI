@@ -138,7 +138,7 @@ local function CheckGrid()
         Add('FAIL', ('page %d is past the last page, %d'):format(page, numPages))
     end
 
-    local shown, filled, wrong = 0, 0, {}
+    local shown, filled, wrong, blank = 0, 0, {}, {}
     for i = 1, perPage do
         local itemSlot = GetItemSlot(i)
         if itemSlot and itemSlot:IsShown() then
@@ -150,8 +150,23 @@ local function CheckGrid()
                 if itemSlot.ItemButton:GetID() ~= index or (info and info.name and itemSlot.Name:GetText() ~= info.name) then
                     tinsert(wrong, i)
                 end
+                -- The icon the draw set must still be on the button: a skin that strips the button after the draw blanks it (#151)
+                local button = itemSlot.ItemButton
+                local texture = button.texture
+                if texture then
+                    local icon = button.icon
+                    local shows = type(texture) == 'number' and icon:GetTextureFileID() or icon:GetTexture()
+                    if shows ~= texture then
+                        tinsert(blank, i)
+                    end
+                end
             end
         end
+    end
+    if #blank == 0 then
+        Add('PASS', ('icons: every filled slot shows its item\'s icon (%d)'):format(filled))
+    else
+        Add('FAIL', ('icons: %d of %d filled slots lost their icon, slots %s'):format(#blank, filled, Join(blank)))
     end
     local expected = math.max(0, math.min(perPage, #indices - first))
     if shown == perPage and filled == expected and #wrong == 0 then
