@@ -65,3 +65,6 @@
 
 ### Fixed (24.7)
 - After setting custom rows, columns, housing quantity or an item level with the mouse, the next text box in a game window takes letters again (such as the box where you type DELETE)
+
+### Fixed (24.8)
+- With ElvUI, items in the vendor window show their icons again instead of a black square
