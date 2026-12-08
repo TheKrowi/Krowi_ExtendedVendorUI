@@ -1,6 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewLocale("deDE")
-if not L then return end
+local L = addon.NewLocaleWriter("deDE")
 
 KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 

@@ -35,7 +35,16 @@ Api\Files.xml
 Plugins\Files.xml
 
 Localization\Spike.lua
-Localization\Files.xml
+Localization\Locale.lua
+Localization\ProbeSuffix.lua [AllowLoadTextLocale enUS]
+[AllowLoadTextLocale: enUS] Localization\ProbeColon.lua
+Localization\enUS.lua
+Localization\deDE.lua [AllowLoadTextLocale deDE]
+Localization\frFR.lua [AllowLoadTextLocale frFR]
+Localization\itIT.lua [AllowLoadTextLocale itIT]
+Localization\ruRU.lua [AllowLoadTextLocale ruRU]
+Localization\zhCN.lua [AllowLoadTextLocale zhCN]
+Localization\Shared.lua
 Localization\SpikeEnd.lua
 
 Krowi_ExtendedVendorUI.lua
