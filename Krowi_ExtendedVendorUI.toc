@@ -6,7 +6,7 @@
 ## Author: Krowi-Frostmane EU
 ## LoadWith: Blizzard_MerchantFrame
 ## OptionalDeps: EllesmereUI, EllesmereUIBlizzardSkin
-## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug
+## SavedVariables: KrowiEVU_Options, KrowiEVU_Filters, KrowiEVU_Debug, KrowiEVU_LocaleSpike
 ## Notes: Extends the size of your Merchant Frame.
 ## Notes-zhCN: 扩展商人商品界面，自定义筛选显示商品。
 ## AddonCompartmentFuncOnEnter: KrowiEVU_OnAddonCompartmentEnter
@@ -34,7 +34,9 @@ Api\Files.xml
 
 Plugins\Files.xml
 
+Localization\Spike.lua
 Localization\Files.xml
+Localization\SpikeEnd.lua
 
 Krowi_ExtendedVendorUI.lua
 
