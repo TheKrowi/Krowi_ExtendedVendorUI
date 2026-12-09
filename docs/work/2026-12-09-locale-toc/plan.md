@@ -25,8 +25,21 @@ Spike only, never merged. The same spike as Krowi_AchievementFilter's (TheKrowi/
 - 127 texts on every client, as on `main`; the sampled texts ("Appearance Sets", "Direction", "Icon Left click", a missing key) read the same. No KEVU Lua error on any client (BugGrabber, after the runs).
 - The login figure is one load, read from disk right after the client starts; the reloads are the comparable ones. KEVU's locale files are small (38 KB), so the time saved is about half a millisecond per load.
 
+## German Era and Retail (2026-12-09, Krowi switched both clients to deDE)
+
+From here on `SpikeEnd.lua` also saves every text, so a run before and after the change can be compared in full. Variant A ran as the A commit's `.toc` and locale files with that recorder.
+
+| Client | Variant | Login | Reloads | Lua memory during the files | Files that ran |
+|---|---|---|---|---|---|
+| Era deDE | A: `main` | 1.6 ms | 1.05, 1.06 ms | 167 KB | all |
+| Era deDE | B: the spike | 2.4 ms | 0.56, 0.59 ms | 87 KB | enUS, deDE |
+| Retail deDE | B: the spike | 2.7 ms | 0.55, 0.62 ms | 86 KB | enUS, deDE |
+
+- On Era all 127 texts are the same before and after: none only before, none only after, none different.
+- The English probes did not load on the German clients, and the German file did.
+- No KEVU Lua error from the spike. Variant A on Era logged six AceLocale "Missing entry" errors: the recorder's deliberate missing key (and BugGrabber reading the table's `ToDebugString`). On Era the AceLocale copy in use was Krowi_Brokers_Currency's, and KEVU's table there is not silent; on Retail the same read gave no error. The spike's own table returns a missing key without an error.
+
 ## Not checked
 
-- A client in another language loading its own file: every client here is English.
 - `Sync-Localization.ps1`'s report on these files (refused by auto mode in the KAF spike; it reads only below `AUTOGENTOKEN`).
 - Variant A on the clients other than Retail.
