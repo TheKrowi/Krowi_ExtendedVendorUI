@@ -20,3 +20,4 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| None from `/code-review` (medium, 2026-12-23) | - | none: nothing found |
