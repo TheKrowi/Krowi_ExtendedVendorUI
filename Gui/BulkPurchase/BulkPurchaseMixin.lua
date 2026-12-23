@@ -448,18 +448,18 @@ end
 
 function mixin:Left_Click()
     if self.altCurrencyMode then
-        self.split = self.split - self.preset
+        self.split = max(self.split - self.preset, self.preset)
     else
-        self.split = self.split - 1
+        self.split = max(self.split - 1, 1)
     end
     self:UpdateDisplay()
 end
 
 function mixin:Right_Click()
     if self.altCurrencyMode then
-        self.split = self.split + self.preset
+        self.split = min(self.split + self.preset, self.max)
     else
-        self.split = self.split + 1
+        self.split = min(self.split + 1, self.max)
     end
     self:UpdateDisplay()
 end
