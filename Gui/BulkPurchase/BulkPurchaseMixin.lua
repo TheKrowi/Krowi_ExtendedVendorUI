@@ -220,6 +220,7 @@ end
 
 function mixin:AltCurrencyHandling(itemIndex, frame)
     self.altCurrencyMode = true
+    self.fit = floor(self.fit / self.preset) * self.preset -- Room for whole purchases only
     self.numAltCurrency  = GetMerchantItemCostInfo(itemIndex)
     self.altCurrTex      = {}
     self.altCurrPrice    = {}
@@ -275,11 +276,21 @@ function mixin:AltCurrencyHandling(itemIndex, frame)
     self:Show(frame)
 end
 
-local function RunPurchaseLoop(itemIndex, numLoops, loopAmt, leftover)
+-- Counts the vendors closed, so a purchase knows whether its vendor is still the open one
+local vendorsClosed = 0
+local closeFrame = CreateFrame('Frame')
+closeFrame:RegisterEvent('MERCHANT_CLOSED')
+closeFrame:SetScript('OnEvent', function()
+    vendorsClosed = vendorsClosed + 1
+end)
+
+-- Buys by index, which is another item at the next vendor or once the vendor's list changes: it stops then
+local function RunPurchaseLoop(itemIndex, itemLink, vendor, numLoops, loopAmt, leftover)
+    if vendor ~= vendorsClosed or GetMerchantItemLink(itemIndex) ~= itemLink then return end
     if numLoops > 0 then
         BuyMerchantItem(itemIndex, loopAmt)
         numLoops = numLoops - 1
-        C_Timer.After(0.5, function() RunPurchaseLoop(itemIndex, numLoops, loopAmt, leftover) end)
+        C_Timer.After(0.5, function() RunPurchaseLoop(itemIndex, itemLink, vendor, numLoops, loopAmt, leftover) end)
     elseif leftover > 0 then
         BuyMerchantItem(itemIndex, leftover)
     end
@@ -303,7 +314,7 @@ function mixin:DoPurchase(amount, itemIndex, itemLink, stack)
 
     local numLoops  = floor(amount / stack)
     local leftover  = amount % stack
-    RunPurchaseLoop(itemIndex, numLoops, stack, leftover)
+    RunPurchaseLoop(itemIndex, itemLink, vendorsClosed, numLoops, stack, leftover)
 end
 
 function mixin:VerifyPurchase(amount)
@@ -438,18 +449,18 @@ end
 
 function mixin:Left_Click()
     if self.altCurrencyMode then
-        self.split = self.split - self.preset
+        self.split = max(self.split - self.preset, self.preset)
     else
-        self.split = self.split - 1
+        self.split = max(self.split - 1, 1)
     end
     self:UpdateDisplay()
 end
 
 function mixin:Right_Click()
     if self.altCurrencyMode then
-        self.split = self.split + self.preset
+        self.split = min(self.split + self.preset, self.max)
     else
-        self.split = self.split + 1
+        self.split = min(self.split + 1, self.max)
     end
     self:UpdateDisplay()
 end
