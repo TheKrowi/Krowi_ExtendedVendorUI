@@ -220,6 +220,7 @@ end
 
 function mixin:AltCurrencyHandling(itemIndex, frame)
     self.altCurrencyMode = true
+    self.fit = floor(self.fit / self.preset) * self.preset -- Room for whole purchases only
     self.numAltCurrency  = GetMerchantItemCostInfo(itemIndex)
     self.altCurrTex      = {}
     self.altCurrPrice    = {}
