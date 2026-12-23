@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 24.9
+### Fixed
+- Closing the vendor during a bulk purchase of several stacks stops the purchase, instead of buying another item at the next vendor you open
+
 ## 24.8 - 2026-12-04
 ### Fixed
 - With ElvUI, items in the vendor window show their icons again instead of a black square
