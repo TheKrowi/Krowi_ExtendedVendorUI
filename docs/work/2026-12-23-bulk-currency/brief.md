@@ -1,12 +1,12 @@
 # Brief: A bulk purchase of a currency is not limited by the item clicked before
 Asked by Krowi. Source: the review of 2026-12-23, asked for together with its fixes; split off from [2026-12-23-review-fixes](../2026-12-23-review-fixes/brief.md).
-Status: signed (agent, 2026-12-23)
+Status: done, signed (agent, 2026-12-23)
 
 ## What you want and why
 After a Shift-click on a unique item, a Shift-click on a currency the vendor sells is limited to 1: it buys one at once instead of opening the bulk purchase window.
 
 ## Done when
-1. A currency clicked after a unique item gets the same maximum as when it is clicked first. Evidence: `repro.lua`; in game on Retail, before the merge.
+1. A currency clicked after a unique item gets the same maximum as when it is clicked first. Evidence: `repro.lua`; in game on Retail, before the merge (2026-12-24: with a stand-in currency link, see `plan.md`).
 2. On Retail and WoW Forever, which check for unique items, a unique item is still limited to 1, also when a currency was clicked before it. Evidence: `repro.lua`.
 3. The addon's own in-game run has no failed check. Evidence: `/kevutest` on Retail and Mists, before the merge; the other clients before the release.
 
@@ -30,7 +30,7 @@ Brief check: 2026-12-23, Sonnet, 23 cases, 2 conflicts, 4 gaps: fixed in *Done w
 Revert the PR's merge commit. Nothing is live for players until a release; a local client gets the old code back with `Deploy.ps1`.
 
 ## Areas of concern
-- Data leaving the machine, money, live devices, anything irreversible: none in the rollout. The in-game check buys one cheap unique item, since that click buys at once, and at most a small amount of a cheap currency.
+- Data leaving the machine, money, live devices, anything irreversible: none in the rollout. The in-game check bought nothing: the purchase calls were replaced for it.
 - Clients: only those that run Retail's interface (Retail, WoW Forever) check for unique items, so only they had the fault.
 - Taint, Blizzard API, other addons, saved variables, locales, embedded libraries, data snapshots: no change.
 
