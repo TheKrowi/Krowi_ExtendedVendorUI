@@ -146,6 +146,7 @@ function mixin:OnModifiedClick(frame, button)
     self.preset         = info.stackCount
     self.available      = info.numAvailable
     self.altCurrencyMode = false
+    self.itemID         = nil -- A currency has none; the item clicked before must not count
 
     self.itemLink = GetMerchantItemLink(self.itemIndex)
 
