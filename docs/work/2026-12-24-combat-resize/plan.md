@@ -25,3 +25,6 @@ None
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | None from `/code-review` (medium, 2026-12-24) | - | none: nothing found |
+| Taint review: no new taint | - | none: the same call, made less often |
+| Taint review: a window closed on Buyback keeps that size for the next fight | brief, *Decisions* | none: corrected after that fight |
+| Taint review: `StopMovingOrSizing` in the window mover is unguarded (older code) | not here | backlog: https://github.com/TheKrowi/Krowi_ExtendedVendorUI/issues/159 |
