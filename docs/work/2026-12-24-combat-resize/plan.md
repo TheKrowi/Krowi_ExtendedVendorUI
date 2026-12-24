@@ -16,6 +16,7 @@ Brief: [brief.md](brief.md). Status: built, waiting for the in-game checks of Do
 ## Proof
 - `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-24-combat-resize\repro.lua`: every line PASS.
 - In game, not run yet: Done when 4 and 5. The secure button leaves the window protected until a `/reload`, so `/kevutest` runs before it or after a reload.
+- Combat next to a vendor in a city (planned, not tried yet): a toy that puts down a dummy to attack, such as Turnip Punching Bag (88375) or Anatomical Dummy (89614); `PlayerHasToy` says in game which one is there. The list is "Target Dummy" in ToyBoxEnhanced's `Database/Database.lua`. Check `InCombatLockdown()` with the vendor window open before trusting the result. With no such toy, the character has to stand at a vendor close to something to fight.
 - `/kevutest` runs on a build that also holds the bulk-currency fix, when that is merged first.
 
 ## Follow-ups
