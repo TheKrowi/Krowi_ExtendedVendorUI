@@ -1,5 +1,5 @@
 # Plan: The vendor window no longer gives a blocked-action error in combat
-Brief: [brief.md](brief.md). Status: built, waiting for the in-game checks of Done when 4 and 5
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 `Gui/MerchantFrame.lua`, `_Packaging/Changelog.md`
@@ -15,9 +15,9 @@ Brief: [brief.md](brief.md). Status: built, waiting for the in-game checks of Do
 
 ## Proof
 - `& "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" docs\work\2026-12-24-combat-resize\repro.lua`: every line PASS.
-- In game, not run yet: Done when 4 and 5. The secure button leaves the window protected until a `/reload`, so `/kevutest` runs before it or after a reload.
-- Combat next to a vendor in a city: a toy that puts down a dummy to attack. The Brokers Time check of 2026-12-23 got into combat that way in Ironforge; its last tries typed `/use item:201933`, `/target Black Dragon's Challenge Dummy`, `/startattack`, `/cast Judgment` (199830 Tuskarr Training Dummy and 88375 Turnip Punching Bag were used too). Not tried yet with the vendor window open: read `InCombatLockdown()` and `MerchantFrame:IsShown()` in the same line as each result.
-- `/kevutest` runs on a build that also holds the bulk-currency fix, when that is merged first.
+- In game, *Done when* 4, Retail 12.1.7 (71586), 2026-12-24, at a vendor in Ironforge, in combat (`InCombatLockdown()` true) with `MerchantFrame:IsProtected()` true, rows changed from 11 to 9 and Buyback and Merchant clicked during the fight. Without the fix (the code of `main`): 5 times `ADDON_ACTION_BLOCKED` for `MerchantFrame:SetSize()` with the secure button as a child, and 5 times with it only anchored; the window stayed 1338x734. With the fix: no blocked action in either case, 1338x734 during the fight and 1338x630 after it. One more run was thrown away, because the dummy was gone and there was no combat.
+- In game, *Done when* 5, 2026-12-24, on this build with the bulk-currency fix: `/kevutest` Retail 195 passed, 0 failed, 7 skipped; Mists 5.5.4 (71317) 176 passed, 0 failed, 5 skipped. No Lua error from this build in BugGrabber.
+- Combat next to a vendor in a city: a toy that puts down a dummy, `/use item:199830` (Tuskarr Training Dummy) or `/use item:88375` (Turnip Punching Bag), a click on the ground in front of the character, `/target <its name>`, `/cast Judgment`. Behind the character nothing hits ("You are facing the wrong way"). The dummy is gone after some minutes, so read `InCombatLockdown()` with every result.
 
 ## Follow-ups
 None

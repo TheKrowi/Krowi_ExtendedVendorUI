@@ -1,6 +1,6 @@
 # Brief: The vendor window no longer gives a blocked-action error in combat
 Source: a player's error report (`ADDON_ACTION_BLOCKED`, `MerchantFrame:SetSize()`, 91 times in one session).
-Status: signed (agent, 2026-12-24)
+Status: done (signed by the agent, 2026-12-24)
 
 ## What you want and why
 A player with this addon regularly gets the error "tried to call the protected function 'MerchantFrame:SetSize()'" at a vendor. The error should be gone, and the window should still get its right size.
