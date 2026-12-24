@@ -1,12 +1,15 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 24.9
+## 24.9 - 2026-12-24
 ### Fixed
 - Closing the vendor during a bulk purchase of several stacks stops the purchase, instead of buying another item at the next vendor you open
 - The arrow keys in the bulk purchase window no longer go below the smallest or above the largest amount you can buy
 - Buying a currency in bulk is no longer limited to 1 after a click on a unique item
 - The vendor window no longer gives a blocked action error (MerchantFrame:SetSize) in combat when another addon has a button on it
+
+### Changed
+- Krowi_Menu library updated to 2.3
 
 ## 24.8 - 2026-12-04
 ### Fixed
