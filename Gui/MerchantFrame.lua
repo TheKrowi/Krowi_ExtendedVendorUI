@@ -100,7 +100,19 @@ function merchantFrame.GetMerchantInfoSize(numColumns, numRows, withPaging)
 	return width, height
 end
 
+-- Another addon's secure button on the window makes it protected, and then SetSize is blocked in combat: the size waits for
+-- the end of combat (docs/work/2026-12-24-combat-resize)
+local combatFrame = CreateFrame('Frame')
+combatFrame:SetScript('OnEvent', function(self, event)
+	self:UnregisterEvent(event)
+	merchantFrame.SetMerchantFrameSize()
+end)
+
 function merchantFrame.SetMerchantFrameSize()
+	if InCombatLockdown() and MerchantFrame:IsProtected() then
+		combatFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
+		return
+	end
 	if MerchantFrame.selectedTab == 1 then
 		local profile = addon.Options.db.profile
 		MerchantFrame:SetSize(merchantFrame.GetMerchantInfoSize(profile.NumColumns, profile.NumRows, addon.Gui.Paging:IsShown()))
