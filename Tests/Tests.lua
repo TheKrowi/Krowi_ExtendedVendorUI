@@ -906,6 +906,36 @@ local function CheckBulkPurchaseRoom(index, itemId)
     Add(fit == room and 'PASS' or 'FAIL', text)
 end
 
+-- Bulk Purchase's room for a currency against the cap and the amounts the game gives: every currency this vendor sells or takes
+local function CheckBulkPurchaseCurrency()
+    local links, seen = {}, {}
+    local function AddLink(link)
+        local id = link and link:match('currency:(%d+)')
+        if id and not seen[id] then
+            seen[id] = true
+            tinsert(links, link)
+        end
+    end
+    for i = 1, GetMerchantNumItems() do
+        AddLink(GetMerchantItemLink(i))
+        for j = 1, GetMerchantItemCostInfo(i) or 0 do
+            AddLink((select(3, GetMerchantItemCostItem(i, j))))
+        end
+    end
+    if #links == 0 then
+        Add('SKIP', 'Bulk Purchase currency: none at this vendor')
+        return
+    end
+    for _, link in ipairs(links) do
+        local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
+        local ok, room = pcall(KrowiEVU_BulkPurchaseMixin.GetCurrencyRoom, link)
+        local cap = info and info.maxQuantity or 0
+        local counted = info and (info.useTotalEarnedForMaxQty and info.totalEarned or info.quantity) or 0
+        local right = ok and (cap > 0 and room == math.max(cap - counted, 0) or cap <= 0 and room >= 1000000)
+        Add(right and 'PASS' or 'FAIL', ('Bulk Purchase currency %s: room %s, %d counted of cap %d'):format(link:match('currency:(%d+)'), tostring(room), counted, cap))
+    end
+end
+
 -- Bulk Purchase's room in the bags, worked out as a shift-click does, without buying: for the vendor's first item and, on
 -- Retail and WoW Forever, its first crafting reagent, the one kind the reagent bag takes
 local function CheckBulkPurchase()
@@ -1306,6 +1336,8 @@ local function CheckBuyback()
     local placed = relativeTo == MerchantFrame and math.abs(x - container.FirstOffsetX) < 0.5 and math.abs(y - container.FirstOffsetY) < 0.5
     Add(placed and 'PASS' or 'FAIL', ('buyback slot 1 at %s, %s from the window\'s top left'):format(tostring(x), tostring(y)))
     Add(not KrowiEVU_MerchantResizeGrip:IsShown() and 'PASS' or 'FAIL', 'resize grip ' .. (KrowiEVU_MerchantResizeGrip:IsShown() and 'shown on Buyback' or 'hidden on Buyback'))
+    KrowiEVU_OptionsButton:ShowHide() -- What a profile change and the Show options button option run
+    Add(not KrowiEVU_OptionsButton:IsShown() and 'PASS' or 'FAIL', 'gear ' .. (KrowiEVU_OptionsButton:IsShown() and 'shown on Buyback' or 'hidden on Buyback'))
 end
 
 -- [[ Window mover and resize grip ]] --
@@ -1550,6 +1582,49 @@ local function CheckHighlight()
     button:UpdateHighlight()
 end
 
+-- What an opening vendor does with a search, without closing the window: the filter button's part of the hooks, with Remember
+-- filter off. The options go back at once, so a run stopped here leaves them as they were
+local function CheckRememberSearch(word)
+    local profile = addon.Options.db.profile
+    local search = _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH']
+    local filter, between, text = profile.RememberFilter, profile.RememberSearchBetweenVendors, profile.RememberSearch
+    local function Open(rememberSearch)
+        profile.RememberFilter, profile.RememberSearch, profile.RememberSearchBetweenVendors = false, rememberSearch, false
+        if addon.Util.IsModern then
+            -- Secure before and not after: the game refreshed the window inside the call, on the addon's taint (2026-12-27-audit-bugs)
+            local before = issecurevariable(MerchantFrame, 'update')
+            SetMerchantFilter(LE_LOOT_FILTER_ALL) -- What Blizzard's reset has done by then
+            Note(('MerchantFrame.update secure before SetMerchantFilter: %s, after: %s'):format(tostring(before), tostring((issecurevariable(MerchantFrame, 'update')))))
+        end
+        local ok, err = pcall(KrowiEVU_FilterButton.OnVendorOpened, KrowiEVU_FilterButton)
+        profile.RememberFilter, profile.RememberSearchBetweenVendors, profile.RememberSearch = filter, between, text
+        return ok and filters:GetFilter() or err
+    end
+    local kept = Open(true)
+    local right = kept == search and KrowiEVU_SearchBox:GetText() == word
+    Add(right and 'PASS' or 'FAIL', ('Remember search alone, the same vendor: filter %s, search "%s"'):format(tostring(kept), KrowiEVU_SearchBox:GetText()))
+    local dropped = Open(false)
+    Add(dropped == LE_LOOT_FILTER_ALL and 'PASS' or 'FAIL', ('Remember search off: filter %s'):format(tostring(dropped)))
+    Add(KrowiEVU_Filters.LastFilter ~= search and 'PASS' or 'FAIL', 'last filter saved: ' .. tostring(KrowiEVU_Filters.LastFilter))
+end
+
+-- A profile that differs in the minimap icon and the options button, through the handler AceDB calls. No profile is made or
+-- switched: the two settings are turned over and put back within the check
+local function CheckProfileChange()
+    local profile = addon.Options.db.profile
+    local minimapButton = LibStub('LibDBIcon-1.0'):GetMinimapButton(addonName .. 'LDB')
+    local icon, button = profile.ShowMinimapIcon, profile.ShowOptionsButton
+    local function Apply(showIcon, showButton, what)
+        profile.ShowMinimapIcon, profile.ShowOptionsButton = showIcon, showButton
+        local ok, err = pcall(addon.Options.General.OnProfileChanged)
+        local iconShown, buttonShown = minimapButton and minimapButton:IsShown(), KrowiEVU_OptionsButton:IsShown()
+        local right = ok and iconShown == showIcon and buttonShown == showButton
+        Add(right and 'PASS' or 'FAIL', ('profile change, %s: minimap icon %s, options button %s%s'):format(what, tostring(iconShown), tostring(buttonShown), ok and '' or ', ' .. tostring(err)))
+    end
+    Apply(not icon, not button, 'both turned over')
+    Apply(icon, button, 'both back')
+end
+
 -- [[ Steps ]] --
 steps = {
     {
@@ -1582,6 +1657,7 @@ steps = {
             CheckMerchantTab()
             CheckTutorialArrow()
             CheckBulkPurchase()
+            CheckBulkPurchaseCurrency()
             CheckRepairButtons()
         end,
     },
@@ -1618,6 +1694,21 @@ steps = {
             current.Text = 'search "' .. word .. '"'
             KrowiEVU_SearchBox:SetText(word)
             KrowiEVU_FilterButton:SetFilter(_G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'])
+        end,
+    },
+    {
+        Name = 'remember-search',
+        Text = 'Remember search without Remember filter, and a profile change',
+        Run = function()
+            local word = PickSearchWord()
+            if not word then
+                return 'no item names loaded'
+            end
+            KrowiEVU_SearchBox:SetText(word)
+            KrowiEVU_FilterButton:SetFilter(_G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'])
+            CheckRememberSearch(word)
+            CheckProfileChange()
+            KrowiEVU_FilterButton:SetFilter(LE_LOOT_FILTER_ALL)
         end,
     },
     {

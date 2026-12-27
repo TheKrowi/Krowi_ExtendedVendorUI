@@ -113,6 +113,16 @@ local function IsItemUnique(itemID)
     return false
 end
 
+local NoCap = 10000000
+
+-- How much more of a currency the player can get. Some caps count what was earned in total, as Blizzard's CurrencyContainer.lua reads them
+function mixin.GetCurrencyRoom(link)
+    local info = C_CurrencyInfo.GetCurrencyInfoFromLink(link)
+    if not info or info.maxQuantity <= 0 then return NoCap end
+    local counted = info.useTotalEarnedForMaxQty and info.totalEarned or info.quantity
+    return max(info.maxQuantity - counted, 0)
+end
+
 function mixin:Show(clickedButton)
     self.typing = false
     KrowiEVU_BulkLeftButton:Disable()
@@ -155,37 +165,22 @@ function mixin:OnModifiedClick(frame, button)
         return
     end
 
-    if addon.Util.IsModern and strmatch(self.itemLink, 'currency') and (not self.price or self.price <= 0) then
-        local currInfo = C_CurrencyInfo.GetCurrencyInfoFromLink(self.itemLink)
-        if currInfo then
-            local totalMax = currInfo.maxQuantity
-            self.fit   = totalMax <= 0 and 10000000 or totalMax
-            self.stack = self.preset
-            self:AltCurrencyHandling(self.itemIndex, frame)
-            return
-        end
-    end
-
-    if strmatch(self.itemLink, 'item') then
+    local isCurrency = strmatch(self.itemLink, 'currency:%d')
+    if isCurrency then
+        self.stack = self.preset
+        self.fit = self.GetCurrencyRoom(self.itemLink)
+        self.partialFit = 0
+    elseif strmatch(self.itemLink, 'item') then
         self.itemID = tonumber(strmatch(self.itemLink, 'item:(%d+):'))
         local bagMax, stack = self:GetFreeBagSpace(self.itemID)
         self.stack      = stack
         self.fit        = bagMax
         self.partialFit = bagMax % stack
-    elseif addon.Util.IsModern and strmatch(self.itemLink, 'currency') then
-        self.stack = self.preset
-        local currInfo = C_CurrencyInfo.GetCurrencyInfoFromLink(self.itemLink)
-        if currInfo then
-            local totalMax = currInfo.maxQuantity
-            self.fit = totalMax == 0 and 10000000 or (totalMax - currInfo.quantity)
-        else
-            self.fit = 10000000
-        end
-        self.partialFit = 0
     end
 
     -- IsClassicEra is also true on WoW Forever, which runs Retail's interface
-    if (addon.Util.IsForever or not addon.Util.IsClassicEra) and info.hasExtendedCost and (not self.price or self.price <= 0) then
+    local hasExtendedCost = (addon.Util.IsForever or not addon.Util.IsClassicEra) and info.hasExtendedCost
+    if (isCurrency or hasExtendedCost) and (not self.price or self.price <= 0) then
         self:AltCurrencyHandling(self.itemIndex, frame)
         return
     end

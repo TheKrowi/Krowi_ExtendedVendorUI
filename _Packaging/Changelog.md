@@ -1,6 +1,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 24.10
+### Fixed
+- Shift-clicking a currency at a vendor no longer gives an error, or uses the bag space of the item clicked before (Mists Classic, TBC Anniversary)
+- Bulk Purchase offers only what still fits under a currency's cap, instead of the whole cap (Retail, WoW Forever)
+- Remember search works without Remember filter
+- The filter no longer says Search with an empty search box after a reload
+- Switching, copying or resetting a profile shows or hides the minimap icon and the options button at once
+
 ## 24.9 - 2026-12-24
 ### Fixed
 - Closing the vendor during a bulk purchase of several stacks stops the purchase, instead of buying another item at the next vendor you open

@@ -313,8 +313,10 @@ options.OptionsTable.args['General'] = {
 
 function RefreshOptions()
     local profile = addon.Options.db.profile
-    MinimapShowMinimapIconSet(nil, profile.ShowMinimapIcon)
-    OptionsButtonShowOptionsButtonSet(nil, profile.ShowOptionsButton)
+    -- As addon.Icon:Load does at login; LibDBIcon keeps the position in the profile's own table
+    profile.Minimap.hide = not profile.ShowMinimapIcon
+    LibStub('LibDBIcon-1.0'):Refresh(addonName .. 'LDB', profile.Minimap)
+    KrowiEVU_OptionsButton:ShowHide()
     if addon.Gui.WindowMover then -- The profile's remembered spot, or back to Blizzard's place without one
         addon.Gui.WindowMover.OnProfileChanged()
     end

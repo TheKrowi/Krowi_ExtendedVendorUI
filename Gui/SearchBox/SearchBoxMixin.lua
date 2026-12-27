@@ -31,10 +31,11 @@ function KrowiEVU_SearchBoxMixin:ClearSearchBox()
 end
 
 function KrowiEVU_SearchBoxMixin:OnEditFocusGained()
-    if self:GetText() ~= '' then
+    local filter = addon.Filters:GetFilter()
+    if self:GetText() ~= '' or filter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] then -- Search: the text was deleted by hand
         return
     end
-    previousFilter = addon.Filters:GetFilter()
+    previousFilter = filter
 end
 
 addon.Filters:RegisterListener(function(filter)
@@ -46,32 +47,38 @@ addon.Filters:RegisterListener(function(filter)
     end
 end)
 
-MerchantFrame:HookScript('OnShow', function(self)
-    local currentNpcName = UnitName('npc')
-    if issecretvalue and issecretvalue(currentNpcName) then
-        currentNpcName = nil -- Secret under unit identity restrictions (12.x), comparing it errors: counts as another vendor
+local function GetNpcName()
+    local name = UnitName('npc')
+    if issecretvalue and issecretvalue(name) then
+        return nil -- Secret under unit identity restrictions (12.x), comparing it errors: counts as another vendor
     end
+    return name
+end
 
-    -- Scenario 1: RememberSearch=true AND RememberSearchBetweenVendors=true → keep search across all vendors
-    if addon.Options.db.profile.RememberSearch and addon.Options.db.profile.RememberSearchBetweenVendors then
-        previousUnitName = currentNpcName
-        return
+-- Whether the vendor window that opens keeps the search: at every vendor, or only at the one it was last open at
+function KrowiEVU_SearchBoxMixin:KeepsSearch()
+    local profile = addon.Options.db.profile
+    if not profile.RememberSearch or self:GetText() == '' then
+        return false
     end
-
-    -- Scenario 2: RememberSearch=true AND RememberSearchBetweenVendors=false AND same NPC → keep search
-    if addon.Options.db.profile.RememberSearch and not addon.Options.db.profile.RememberSearchBetweenVendors
-    and currentNpcName and previousUnitName == currentNpcName then
-        return
+    if profile.RememberSearchBetweenVendors then
+        return true
     end
+    local npcName = GetNpcName()
+    return npcName ~= nil and npcName == previousUnitName
+end
 
-    -- Scenario 3: RememberSearch=true AND RememberSearchBetweenVendors=false AND different NPC AND has search → clear
-    -- Scenario 4: RememberSearch=false → always clear
-    previousUnitName = currentNpcName
-    if KrowiEVU_SearchBox:GetText() ~= '' then
+-- The filter that clearing the search goes back to
+function KrowiEVU_SearchBoxMixin:SetPreviousFilter(filter)
+    previousFilter = filter
+end
+
+-- After the filter button's hook, which sets the filter (FilterButtonMixin.lua, OnVendorOpened)
+MerchantFrame:HookScript('OnShow', function()
+    local keepsSearch = KrowiEVU_SearchBox:KeepsSearch()
+    previousUnitName = GetNpcName()
+    if not keepsSearch and KrowiEVU_SearchBox:GetText() ~= '' then
         KrowiEVU_SearchBox:ClearSearchBox()
-        if addon.Filters:GetFilter() == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] then
-            RestorePreviousFilter()
-        end
     end
 end)
 
