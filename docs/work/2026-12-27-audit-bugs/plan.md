@@ -21,7 +21,7 @@ Brief: [brief.md](brief.md). Status: done (merged by its pull request; ships in 
 ## Proof
 - `lua51\lua.exe docs\work\2026-12-27-audit-bugs\repro.lua`: All passed. The older `repro.lua` files still pass.
 - `.claude/tools/Run-GameTests.ps1 -Client Retail` and `-Client Classic`, 2026-12-27, on the build that merges: Retail 208 passed, 0 failed, 8 skipped (Macey Jinglepocket, gold only); Mists 189 passed, 0 failed, 5 skipped (Bario Matalli, a currency vendor: room for currency 81). No Lua error of this addon in BugGrabber on either.
-- Not run: Forever, TBC and Classic Era; a shift-click by hand on a currency item on Mists (`repro.lua` and the room check cover its code); a currency with a cap in game.
+- Not run: Forever, TBC and Classic Era; a shift-click on a currency that a vendor sells, and a currency with a cap, in game (`repro.lua` covers both; the room check read a currency without a cap).
 
 ## Follow-ups
 None

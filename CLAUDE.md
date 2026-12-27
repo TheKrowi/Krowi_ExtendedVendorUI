@@ -74,4 +74,5 @@ Each entry has a draft work item in `docs/work/2026-10-29-<slug>/` (intent with 
 
 - Retail's new-player tutorial points its buy-items arrow at Blizzard's `MerchantItem2` (live `Blizzard_NewPlayerExperience/Blizzard_TutorialTutorials.lua:2397`), which is hidden on the merchant tab; with Direction Rows the addon's slot 2 sits in the same place (`tutorial-buy-arrow`).
 - Transmog Loot Helper (its `integrations/Krowi_ExtendedVendorUI.lua` and `app:MerchantOverlay`, v12.1.5-02) reaches only the first 99 slots of a larger grid; reported to its author on #97 (`tlh-slot-limit`).
+- On Mists and TBC a cost in a currency, not an item, counts as nothing affordable in the bulk purchase (`AltCurrencyHandling`), so shift-click does nothing there (found 2026-12-23; no work item yet).
 - The Illusions filter (`filters.IsIllusion`) takes every consumable of type Other for an illusion; `/kevutest`'s illusions step notes which of them carry a `LearnTransmogIllusion` tooltip line, the evidence for narrowing it (found 2026-10-29; no work item yet).
