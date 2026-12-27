@@ -26,3 +26,5 @@ Brief: [brief.md](brief.md). Status: building
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | Code review: the tooltip's texts had no German, French or Italian translation, and one no Russian | `Localization/`, `repro.lua` checks them per file | using an existing key does not mean it is translated: check every locale file |
+| Taint review: no blocking hazard; a name arriving under a search can move an item and close Blizzard's split window, as the sorts already can | `CLAUDE.md`, *Taint-sensitive areas* (the accepted limit names it) | none: the same accepted limit with one more trigger |
+| Taint review: an item whose data never loads is asked for again on each rebuild, at most once per event until the vendor closes; the sorts do the same | not changed | none: no such vendor item is known |
