@@ -94,7 +94,7 @@ function KrowiEVU_OptionsButtonMixin:ClearHighlight()
 end
 
 function KrowiEVU_OptionsButtonMixin:ShowHide()
-    if addon.Options.db.profile.ShowOptionsButton then
+    if addon.Options.db.profile.ShowOptionsButton and MerchantFrame.selectedTab ~= 2 then -- Not on the Buyback tab
         self:Show()
         return
     end

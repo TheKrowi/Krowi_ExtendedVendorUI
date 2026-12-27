@@ -1336,6 +1336,8 @@ local function CheckBuyback()
     local placed = relativeTo == MerchantFrame and math.abs(x - container.FirstOffsetX) < 0.5 and math.abs(y - container.FirstOffsetY) < 0.5
     Add(placed and 'PASS' or 'FAIL', ('buyback slot 1 at %s, %s from the window\'s top left'):format(tostring(x), tostring(y)))
     Add(not KrowiEVU_MerchantResizeGrip:IsShown() and 'PASS' or 'FAIL', 'resize grip ' .. (KrowiEVU_MerchantResizeGrip:IsShown() and 'shown on Buyback' or 'hidden on Buyback'))
+    KrowiEVU_OptionsButton:ShowHide() -- What a profile change and the Show options button option run
+    Add(not KrowiEVU_OptionsButton:IsShown() and 'PASS' or 'FAIL', 'gear ' .. (KrowiEVU_OptionsButton:IsShown() and 'shown on Buyback' or 'hidden on Buyback'))
 end
 
 -- [[ Window mover and resize grip ]] --

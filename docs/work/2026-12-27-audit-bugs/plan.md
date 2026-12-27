@@ -28,3 +28,4 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Code review: a profile change shows the gear on the Buyback tab | `OptionsButtonMixin.lua` `ShowHide` (the option had it too); `/kevutest` buyback step | none: the check sits in the one function that shows the button |
