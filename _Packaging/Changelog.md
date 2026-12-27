@@ -2,6 +2,10 @@
 All notable changes to this project will be documented in this file.
 
 ## 24.10
+### Added
+- An options window for all settings, shared with the other Krowi addons: an overview, a search box, an explanation with each setting, and a button that puts a section back to its defaults. It opens with /kevu, a right click on the minimap icon, or the button in the game's Options
+- The options of Token Banner, Housing Quantity and the number of rows and columns are in the options window too, not only in the gear menu
+
 ### Fixed
 - Shift-clicking a currency at a vendor no longer gives an error, or uses the bag space of the item clicked before (Mists Classic, TBC Anniversary)
 - Bulk Purchase offers only what still fits under a currency's cap, instead of the whole cap (Retail, WoW Forever)
@@ -11,7 +15,7 @@ All notable changes to this project will be documented in this file.
 - Search finds items whose name the game had not loaded yet, and leaves out currencies for sale that do not match
 - A typed number of rows or columns is limited to what fits on the screen
 - The token tooltip and the bulk purchase question show in your language
-- The question about hiding the options button names the right place in the game menu
+- The question about hiding the options button names the place where you can show it again
 
 ## 24.9 - 2026-12-24
 ### Fixed

@@ -1583,7 +1583,47 @@ local function SortStep(by, reverse)
     }
 end
 
+local optionsWindow = addon.Options.Window
+
+local function CloseOptions()
+    local frame = optionsWindow.Tab:GetFrame()
+    if frame and optionsWindow.Tab:IsShown() then
+        frame:Hide()
+    end
+end
+
+-- A row of the options window by its setting (Options/Window/Sections.lua)
+local function GetOptionRow(sectionId, optionId)
+    for _, section in ipairs(optionsWindow.Sections) do
+        if section.Id == sectionId then
+            for _, element in ipairs(section.Elements) do
+                if element.Option and element.Option.Id == optionId then
+                    return element.Option
+                end
+            end
+        end
+    end
+end
+
+-- One section of the options window over the vendor, for its screenshot; the session's Lua errors are the last step's
+local function OptionsStep(id)
+    return {
+        Name = 'options-' .. id,
+        Text = 'the options window, section ' .. id,
+        Run = function()
+            addon.Options:Open(id)
+        end,
+        Check = function()
+            local frame = optionsWindow.Tab:GetFrame()
+            local shown = optionsWindow.Tab:IsShown()
+            local section = frame and frame.SectionId
+            Add(shown and section == id and 'PASS' or 'FAIL', ('options window %s, on section %s'):format(shown and 'shown' or 'hidden', tostring(section)))
+        end,
+    }
+end
+
 local function Restore()
+    CloseOptions()
     RestoreOptions()
     RestoreGrid()
     if saved.Filter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] then
@@ -1646,7 +1686,7 @@ local function CheckProfileChange()
     local icon, button = profile.ShowMinimapIcon, profile.ShowOptionsButton
     local function Apply(showIcon, showButton, what)
         profile.ShowMinimapIcon, profile.ShowOptionsButton = showIcon, showButton
-        local ok, err = pcall(addon.Options.General.OnProfileChanged)
+        local ok, err = pcall(addon.Options.RefreshProfile)
         local iconShown, buttonShown = minimapButton and minimapButton:IsShown(), KrowiEVU_OptionsButton:IsShown()
         local right = ok and iconShown == showIcon and buttonShown == showButton
         Add(right and 'PASS' or 'FAIL', ('profile change, %s: minimap icon %s, options button %s%s'):format(what, tostring(iconShown), tostring(buttonShown), ok and '' or ', ' .. tostring(err)))
@@ -1891,16 +1931,6 @@ steps = {
         end,
     },
     {
-        -- The options button's Hide message shows this arrow, from the addon's own Media folder (options-button-arrow)
-        Name = 'arrow',
-        Run = function()
-            current.Text = 'the arrow in the options button\'s Hide message: ' .. ('{arrow}'):K_ReplaceVarsWithMenu()
-        end,
-        Check = function()
-            Note('the banner shows the arrow; a missing file shows a green square or nothing')
-        end,
-    },
-    {
         Name = 'gear-highlight',
         Text = 'the gear\'s first-time highlight, as a fresh install shows it',
         Run = function()
@@ -1911,6 +1941,36 @@ steps = {
             KrowiEVU_OptionsButton:UpdateHighlight()
         end,
         Check = CheckHighlight,
+    },
+    OptionsStep('overview'),
+    OptionsStep('grid'),
+    OptionsStep('window'),
+    OptionsStep('filter'),
+    OptionsStep('collected'),
+    OptionsStep('bulk'),
+    OptionsStep('tokens'),
+    OptionsStep('buttons'),
+    OptionsStep('profiles'),
+    OptionsStep('plugins'),
+    OptionsStep('credits'),
+    {
+        -- A change in the options window reaches the vendor behind it, and one from the gear menu reaches the window
+        Name = 'options-change',
+        Text = 'rows changed in the options window, then as the gear menu does',
+        Run = function()
+            addon.Options:Open('grid')
+            GetOptionRow('grid', 'NumRows'):Set(saved.Rows == 3 and 4 or 3)
+        end,
+        Check = function()
+            local rows = saved.Rows == 3 and 4 or 3
+            local profile, option = addon.Options.db.profile, GetOptionRow('grid', 'NumRows')
+            Add(profile.NumRows == rows and option:Get() == rows and 'PASS' or 'FAIL', ('rows %s in the settings, %s in the window'):format(profile.NumRows, option:Get()))
+            CheckMerchantTab()
+            RestoreGrid()
+            Add(option:Get() == saved.Rows and 'PASS' or 'FAIL', 'the window follows the grid put back: ' .. option:Get())
+            CloseOptions()
+            Add(not optionsWindow.Tab:IsShown() and MerchantFrame:IsShown() and 'PASS' or 'FAIL', 'closing the options window leaves the vendor open')
+        end,
     },
     {
         -- What a drag stores, 100 px right and down of where the window is (#138)

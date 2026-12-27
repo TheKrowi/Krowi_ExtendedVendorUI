@@ -1,0 +1,36 @@
+# Plan: the settings in the shared options window
+Brief: [brief.md](brief.md). Status: building
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+- `Libs/Krowi_Options` (new submodule), `Libs/Files.xml`; AceConfig, AceGUI and AceDBOptions removed
+- `Options/General.lua`, `Profiles.lua`, `Plugins.lua`, `Credits.lua` replaced by `Options/Tables.lua` (the tables plugins write into, profile changes)
+- `Options/Window/`: `Option.lua` (a row over a saved value), `Injected.lua` (plugin tables as rows), `Sections.lua`, `Window.lua` (the tab, `/kevu`), `SettingsPage.lua` (the page in the game's Settings)
+- `Gui/OptionsButton/OptionsButtonMixin.lua`, `Gui/FilterButton/FilterButtonMixin.lua`: the window follows the menus; the hide question names the window
+- `Localization/*.lua`: the new texts in six languages; `Media/ui-backarrow.tga` removed with the text that showed it
+- `Tests/Tests.lua`, `window-test.lua` here, `CLAUDE.md`, `.claude/rules/`, `_Packaging/Changelog.md`
+
+## Order of work
+1. Option rows, plugin rows, sections, window, Settings page, texts
+2. `window-test.lua` outside the game
+3. Code review and taint review
+4. Look check on Retail with screenshots, then Krowi's OK
+5. `/kevutest` on Retail, Mists and Forever; Escape and both load orders by hand
+6. Pull request; merge once Krowi_Options 2.3 is released and the submodule points at that release
+
+## Risks
+- The library's commit is on an unmerged branch: the pointer moves to the release before the merge
+- Another addon's older or newer copy of the library serves the window: both load orders are checked in the game
+- The two `repro.lua` files of 2026-12-27 load files this removes; they prove their own commits, not this one
+
+## Proof
+- `lua51\lua.exe docs\work\2026-12-27-krowi-options\window-test.lua`: 0 failed
+- `/kevutest` on each client: 0 failed, no Lua errors
+
+## Follow-ups
+None yet
+
+## Review findings
+| Finding | Fixed in | Lesson |
+|---|---|---|

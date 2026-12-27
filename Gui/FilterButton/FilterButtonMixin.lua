@@ -302,7 +302,7 @@ function KrowiEVU_FilterButtonMixin:CreateMenu(menu)
 	end
 	self:CreateCheckbox(menu, addon.L['Other'], {'HideCollected', 'Other'}) -- Items in no category that the game marks Already known (#62)
 	-- Collected items the options above leave in the list, marked; nil until the first click follows Already Known. The custom
-	-- color is picked on the options page (Krowi_Menu has no color swatch)
+	-- color is picked in the options window (Krowi_Menu has no color swatch)
 	mb:CreateDivider(menu)
 	mb:CreateTitle(menu, addon.L['Collected items'])
 	mb:CreateCustomCheckbox(menu, addon.L['Mark collected items'],
@@ -312,6 +312,7 @@ function KrowiEVU_FilterButtonMixin:CreateMenu(menu)
 		function()
 			addon.Filters.db.profile.MarkCollected.Enabled = not addon.Filters:IsMarkCollectedOn()
 			addon.Filters:SetFilter(addon.Filters:GetFilter())
+			addon.Options.Window.RequestRefresh()
 		end
 	)
 	for _, look in ipairs(addon.Filters.MarkLooks) do
@@ -322,6 +323,7 @@ function KrowiEVU_FilterButtonMixin:CreateMenu(menu)
 			function()
 				addon.Filters.db.profile.MarkCollected.Look = look
 				addon.Filters:SetFilter(addon.Filters:GetFilter())
+				addon.Options.Window.RequestRefresh()
 			end
 		)
 	end

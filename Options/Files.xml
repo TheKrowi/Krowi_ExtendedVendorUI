@@ -2,8 +2,10 @@
     <Script file='..\Libs\Krowi_Util\Options\Options.lua' />
     <Script file='Defaults.lua' />
 
-    <Script file='General.lua' />
-    <Script file='Profiles.lua' />
-    <Script file='Plugins.lua' />
-    <Script file='Credits.lua' />
+    <Script file='Tables.lua' />
+    <Script file='Window\Option.lua' />
+    <Script file='Window\Injected.lua' />
+    <Script file='Window\Sections.lua' />
+    <Script file='Window\Window.lua' />
+    <Script file='Window\SettingsPage.lua' />
 </Ui>

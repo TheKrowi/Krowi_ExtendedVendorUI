@@ -10,3 +10,6 @@
 [submodule "Libs/Krowi_Currency"]
 	path = Libs/Krowi_Currency
 	url = https://github.com/TheKrowi/Krowi_Currency
+[submodule "Libs/Krowi_Options"]
+	path = Libs/Krowi_Options
+	url = https://github.com/TheKrowi/Krowi_Options

@@ -8,7 +8,7 @@ KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 08-10-13 ]] --
 L["Are you sure you want to hide the options button?"] = [=[Vuoi davvero nascondere il pulsante opzioni?
-Il pulsante può essere mostrato di nuovo da {gameMenu} {arrow} {interface} {arrow} {addOns} {arrow} {addonName} {arrow} {general} {arrow} {options}]=]
+Per mostrarlo di nuovo, digita /kevu e attiva {option} in {section}.]=]
 L["Bulk purchase confirmation"] = "Acquistare %d × %s?"
 L["Collected items"] = "Oggetti collezionati"
 L["Columns"] = "Colonne"
@@ -42,7 +42,6 @@ L["Moved by other addon"] = "{addon} sposta la finestra del mercante. Sono le su
 L["Need"] = "Necessario"
 L["Only usable items"] = "Solo oggetti utilizzabili"
 L["Options button"] = "Pulsante opzioni"
-L["Options Desc"] = "Apri le opzioni che sono visibili dal pulsante opzioni nella finestra del mercante"
 L["Plugin_CanIMogIt_Desc"] = [=[Questo plugin corregge la sovrapposizione di icone negli oggetti dei mercanti quando sono applicati diversi filtri.
 
 Non ci sono opzioni.]=]
@@ -60,3 +59,36 @@ L["Set custom"] = "Imposta personalizzato"
 L["Show options button"] = "Mostra il pulsante opzioni"
 L["Show options button Desc"] = "Mostra / nascondi il pulsante opzioni nella finestra del mercante."
 L["Window"] = "Finestra"
+L["Buttons"] = "Pulsanti"
+L["Columns Desc"] = "Imposta quante colonne di oggetti mostra la finestra del mercante."
+L["Currency Abbreviate Desc"] = "Abbrevia le grandi quantità di valuta in migliaia (k) o milioni (m)."
+L["Direction Desc"] = "Imposta se gli oggetti del mercante riempiono la griglia riga per riga o colonna per colonna."
+L["Filter and search"] = "Filtro e ricerca"
+L["Gold total Desc"] = "Mostra quanto costa tutto ciò che è nell'elenco accanto all'oro che hai. Senza questa opzione si vede solo il tuo oro."
+L["Grid"] = "Griglia"
+L["Hide currencies you have none of Desc"] = "Nasconde le valute che non possiedi. Gli oggetti usati come pagamento si vedono sempre."
+L["Housing Quantity Desc"] = "Imposta quante copie di una decorazione devi possedere perché conti come collezionata (da 1 a 999)."
+L["Money Abbreviate Desc"] = "Abbrevia le grandi quantità d'oro in migliaia (k) o milioni (m)."
+L["Money Colored Desc"] = "Colora le quantità d'oro, argento e rame."
+L["Money Gold Only Desc"] = "Nasconde l'argento e il rame."
+L["Money Label Desc"] = "Imposta che cosa segue ogni quantità d'oro, argento e rame: niente, una lettera o una moneta."
+L["Open options"] = "Apri le opzioni"
+L["RememberFilter Desc"] = "Apre ogni mercante con l'ultimo filtro usato. Senza questa opzione un mercante si apre con tutti gli oggetti."
+L["RememberSearch Desc"] = "Conserva il testo di ricerca quando apri di nuovo lo stesso mercante."
+L["RememberSearchBetweenVendors Desc"] = "Conserva il testo di ricerca anche presso tutti gli altri mercanti."
+L["Rows Desc"] = "Imposta quante righe di oggetti mostra la finestra del mercante."
+L["Section Bulk"] = "Compra più di una pila alla volta."
+L["Section Buttons"] = "L'ingranaggio nella finestra del mercante e l'icona della minimappa."
+L["Section Collected"] = "Evidenzia nell'elenco del mercante ciò che hai già."
+L["Section Credits"] = "Le persone che hanno aiutato a creare questo addon."
+L["Section Filter"] = "Che cosa ricorda la finestra del mercante e quando una decorazione conta come collezionata."
+L["Section Grid"] = "Quanti oggetti mostra la finestra del mercante e in quale ordine."
+L["Section Plugins"] = "Come Extended Vendor UI funziona con gli altri tuoi addon."
+L["Section Profiles"] = "Conserva più gruppi di impostazioni e filtri e passa dall'uno all'altro."
+L["Section Tokens"] = "La barra in basso con l'oro e le valute che il mercante chiede."
+L["Section Window"] = "Sposta la finestra del mercante e tienila al suo posto."
+L["Settings page text"] = "Le opzioni, ognuna con una spiegazione, sono nella finestra propria dell'addon."
+L["Settings page ways"] = "Si apre anche con /kevu e con un clic destro sull'icona della minimappa."
+L["Thousands Separator Desc"] = "Imposta che cosa separa le migliaia nelle quantità d'oro e di valuta."
+L["Token Format Desc"] = "Imposta che cosa mostra la barra per ogni valuta: quanto costano insieme gli oggetti dell'elenco, quanto hai, o entrambi."
+L["Vendor window"] = "Finestra del mercante"

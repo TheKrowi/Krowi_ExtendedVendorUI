@@ -1,5 +1,5 @@
 -- [[ Namespaces ]] --
-local addonName, addon = ...
+local _, addon = ...
 if addon.NotLoaded then return end
 local merchantItemsContainer = addon.Gui.MerchantItemsContainer
 
@@ -11,6 +11,7 @@ local function UpdateView()
 	merchantItemsContainer:LoadMaxNumItemSlots()
 	merchantItemsContainer:Refresh()
 	addon.Gui.TokenBanner:Update()
+	addon.Options.Window.RequestRefresh() -- The options window shows the same settings
 end
 addon.Gui.OptionsButton.UpdateView = UpdateView -- Also what /kevutest runs after changing the grid size
 
@@ -101,24 +102,10 @@ function KrowiEVU_OptionsButtonMixin:ShowHide()
     self:Hide()
 end
 
-local media = 'Interface\\AddOns\\' .. addonName .. '\\Media\\'
-local function ReplaceVarsWithMenu(str, vars)
-    if not vars then
-        vars = type(str) == 'table' and str or {str}
-        str = vars[1]
-    end
-    vars['arrow'] = '|T' .. media .. 'ui-backarrow:0|t'
-    vars['gameMenu'] = addon.Util.L['Game Menu']
-    vars['interface'] = GAMEMENU_OPTIONS -- Options: the settings window took the place of the Interface window; the texts keep the name
-    vars['addOns'] = addon.Util.L['AddOns']
-    vars['addonName'] = addon.Metadata.Title
-    return addon.Util.Strings.ReplaceVars(str, vars)
-end
-string.K_ReplaceVarsWithMenu = ReplaceVarsWithMenu
-
 local function HideOptionsButtonCallback(self)
 	addon.Options.db.profile.ShowOptionsButton = false
 	self:ShowHide()
+	addon.Options.Window.RequestRefresh()
 end
 
 function KrowiEVU_OptionsButtonMixin:CreateMenu(menuObj)
@@ -247,9 +234,9 @@ function KrowiEVU_OptionsButtonMixin:CreateMenu(menuObj)
 			if not StaticPopup_IsCustomGenericConfirmationShown('KrowiEVU_ConfirmHideOptionsButton') then
 				StaticPopup_ShowCustomGenericConfirmation(
 					{
-						text = addon.L['Are you sure you want to hide the options button?']:K_ReplaceVarsWithMenu{
-							general = addon.Util.L['General'],
-							options = addon.Util.L['Options']
+						text = addon.L['Are you sure you want to hide the options button?']:K_ReplaceVars{
+							option = addon.L['Show options button'],
+							section = addon.L['Buttons']
 						},
 						callback = function()
 							HideOptionsButtonCallback(self)

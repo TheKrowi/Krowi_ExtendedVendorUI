@@ -1,6 +1,6 @@
 --[[ Plugins
 A plugin is a table registered with KrowiEVU.PluginsApi:RegisterPlugin(name, plugin). Extended Vendor UI calls these optional methods on it:
-    plugin:InjectOptions()                  at ADDON_LOADED, to add an entry to the Plugins options page
+    plugin:InjectOptions()                  at ADDON_LOADED, to add an entry to the options window's Plugins section
     plugin:Load()                           at ADDON_LOADED, after the options
     plugin:LoadLocalization(L)              while the locale loads
     plugin:OnEvent(event, ...)              for events registered with KrowiEVU.PluginsApi:RegisterEvent(event)
