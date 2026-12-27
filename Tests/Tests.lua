@@ -1243,6 +1243,36 @@ local function CheckMerchantTab()
     CheckScrap()
 end
 
+-- Every slot drawn under a search has the word in its name, a currency for sale too
+local function CheckSearch()
+    CheckMerchantTab()
+    local word = KrowiEVU_SearchBox:GetText():lower()
+    local shown, wrong = 0, {}
+    local _, perPage = GetGrid()
+    for i = 1, perPage do
+        local slot = GetItemSlot(i)
+        local name = slot and slot:IsShown() and _G[slot:GetName() .. 'Name']:GetText()
+        if name and name ~= '' then
+            shown = shown + 1
+            if not name:lower():find(word, 1, true) then
+                tinsert(wrong, name)
+            end
+        end
+    end
+    Add(shown > 0 and #wrong == 0 and 'PASS' or 'FAIL', ('search "%s": %d items shown%s'):format(word, shown, #wrong > 0 and (', without the word: ' .. table.concat(wrong, ', ')) or ''))
+end
+
+-- A typed grid of 99 by 99 is held to the screen's size, or to the grid the player has when that is larger
+local function CheckTypedGrid()
+    local merchantFrame = addon.Gui.MerchantFrame
+    local profile = addon.Options.db.profile
+    local numColumns, numRows = merchantFrame.ClampTypedGrid(99, 99)
+    local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+    local width, height = merchantFrame.GetMerchantInfoSize(numColumns, numRows, true)
+    local fits = (width <= UIParent:GetWidth() * ratio or numColumns == profile.NumColumns) and (height <= UIParent:GetHeight() * ratio or numRows == profile.NumRows)
+    Add(fits and 'PASS' or 'FAIL', ('99x99 typed becomes %dx%d (columns x rows)'):format(numColumns, numRows))
+end
+
 local function CheckTooltip()
     -- The item under the mouse at the screenshot, whichever slot the mouse entered first
     local hovered = GameTooltip:IsShown() and GameTooltip:GetOwner()
@@ -1694,6 +1724,10 @@ steps = {
             current.Text = 'search "' .. word .. '"'
             KrowiEVU_SearchBox:SetText(word)
             KrowiEVU_FilterButton:SetFilter(_G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'])
+        end,
+        Check = function()
+            CheckSearch()
+            CheckTypedGrid()
         end,
     },
     {

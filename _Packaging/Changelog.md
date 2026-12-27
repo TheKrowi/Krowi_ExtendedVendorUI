@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 - Remember search works without Remember filter
 - The filter no longer says Search with an empty search box after a reload
 - Switching, copying or resetting a profile shows or hides the minimap icon and the options button at once
+- Search finds items whose name the game had not loaded yet, and leaves out currencies for sale that do not match
+- A typed number of rows or columns is limited to what fits on the screen
+- The token tooltip and the bulk purchase question show in your language
+- The question about hiding the options button names the right place in the game menu
 
 ## 24.9 - 2026-12-24
 ### Fixed

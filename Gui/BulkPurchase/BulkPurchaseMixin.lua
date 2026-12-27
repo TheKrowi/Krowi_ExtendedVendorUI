@@ -23,7 +23,7 @@ end
 
 StaticPopupDialogs['KEVU_BULK_CONFIRM'] = {
     preferredIndex = 3,
-    text           = '%d × %s — are you sure?',
+    text           = addon.L['Bulk purchase confirmation'],
     button1        = YES,
     button2        = NO,
     OnAccept       = function(dialog)

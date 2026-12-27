@@ -148,6 +148,18 @@ function merchantFrame.ClampGrid(numColumns, numRows)
 	return math.max(MIN_COLUMNS, math.min(numColumns, maxColumns)), math.max(MIN_ROWS, math.min(numRows, maxRows))
 end
 
+-- A number typed in the gear menu is held to what fits on the whole screen, wherever the window stands (it may not even be
+-- open: the minimap icon opens the menu too), or to the grid's own size when that is larger already
+function merchantFrame.ClampTypedGrid(numColumns, numRows)
+	local profile = addon.Options.db.profile
+	local ratio = UIParent:GetEffectiveScale() / MerchantFrame:GetEffectiveScale()
+	local columnWidth, rowHeight = merchantFrame.GetGridStep()
+	local baseWidth, baseHeight = merchantFrame.GetMerchantInfoSize(MIN_COLUMNS, MIN_ROWS, true)
+	local maxColumns = MIN_COLUMNS + math.floor((UIParent:GetWidth() * ratio - baseWidth) / columnWidth)
+	local maxRows = MIN_ROWS + math.floor((UIParent:GetHeight() * ratio - baseHeight) / rowHeight)
+	return math.min(numColumns, math.max(maxColumns, profile.NumColumns)), math.min(numRows, math.max(maxRows, profile.NumRows))
+end
+
 -- Writes the gear menu's Rows and Columns and redraws as the gear menu does; true when the grid changed
 function merchantFrame.ResizeTo(numColumns, numRows)
 	numColumns, numRows = merchantFrame.ClampGrid(numColumns, numRows)

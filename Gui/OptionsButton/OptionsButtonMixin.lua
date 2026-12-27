@@ -109,7 +109,7 @@ local function ReplaceVarsWithMenu(str, vars)
     end
     vars['arrow'] = '|T' .. media .. 'ui-backarrow:0|t'
     vars['gameMenu'] = addon.Util.L['Game Menu']
-    vars['interface'] = addon.Util.L['Interface']
+    vars['interface'] = GAMEMENU_OPTIONS -- Options: the settings window took the place of the Interface window; the texts keep the name
     vars['addOns'] = addon.Util.L['AddOns']
     vars['addonName'] = addon.Metadata.Title
     return addon.Util.Strings.ReplaceVars(str, vars)
@@ -156,7 +156,8 @@ function KrowiEVU_OptionsButtonMixin:CreateMenu(menuObj)
 			Max = 99,
 			Default = profile.NumRows or 1,
 			Callback = function(value)
-				profile.NumRows = value
+				local _, numRows = addon.Gui.MerchantFrame.ClampTypedGrid(profile.NumColumns, value)
+				profile.NumRows = numRows
 				UpdateView()
 			end
 		})
@@ -184,7 +185,7 @@ function KrowiEVU_OptionsButtonMixin:CreateMenu(menuObj)
 	menuBuilder:CreateButtonAndAdd(columns, addon.L['Set custom'], function()
 		local lib = LibStub('Krowi_PopupDialog_2')
 		lib.ShowNumericInput(addon.L['Enter number of columns'], 2, 99, profile.NumColumns or 2, function(value)
-			profile.NumColumns = value
+			profile.NumColumns = addon.Gui.MerchantFrame.ClampTypedGrid(value, profile.NumRows)
 			UpdateView()
 		end)
 	end)
