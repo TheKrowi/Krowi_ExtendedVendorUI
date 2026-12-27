@@ -58,7 +58,8 @@ local function Client(locale, isRetail, saved, more)
     e.WOW_PROJECT_CLASSIC, e.WOW_PROJECT_BURNING_CRUSADE_CLASSIC, e.WOW_PROJECT_MISTS_CLASSIC = 2, 5, 19
     e.GetRealmName, e.UnitName, e.UnitClass, e.UnitRace, e.UnitFactionGroup, e.GetCurrentRegion = function() return "Realm" end,
         function() return "Name" end, function() return "Mage", "MAGE" end, function() return "Human", "Human" end, function() return "Alliance" end, function() return 3 end
-    e.C_AddOns = { IsAddOnLoaded = function() return e.AlreadyKnownLoaded or false end, GetAddOnMetadata = function(_, field)
+    e.C_AddOns = { IsAddOnLoaded = function() return e.AlreadyKnownLoaded or false end, GetAddOnMetadata = function(name, field)
+        if name == "Krowi_AchievementFilter" then return e.KafVersion end
         return ({ ["X-Prefix"] = "KrowiEVU", ["X-Acronym"] = "KEVU", Title = "Extended Vendor UI", Version = "24.10", Author = "Krowi", ["X-Slug"] = "krowi-extended-vendor-ui" })[field] or field
     end }
     e.Enum = setmetatable({}, { __index = function() return setmetatable({}, { __index = function() return 0 end }) end })
@@ -106,7 +107,8 @@ local function Client(locale, isRetail, saved, more)
     lib.CreateWindow = function(config)
         e.Config, e.RealTab = config, create(config)
         return { Open = function(_, id) e.Opened[#e.Opened + 1] = id or "nil" end, IsShown = function() return e.WindowShown end,
-            Refresh = function() e.Calls.Refresh = (e.Calls.Refresh or 0) + 1 end }
+            Refresh = function() e.Calls.Refresh = (e.Calls.Refresh or 0) + 1 end,
+            GetFrame = function() return { AskConfirm = function(_, text, onYes) e.Question, e.Yes = text, onYes end } end }
     end
     for _, path in ipairs(Manifest("Api/Files.xml")) do Load(path) end
     for _, path in ipairs(Manifest("Localization/Files.xml")) do Load(path) end
@@ -114,7 +116,7 @@ local function Client(locale, isRetail, saved, more)
     for _, path in ipairs(Manifest("Options/Files.xml")) do Load(path) end
     addon.Gui = {
         OptionsButton = { UpdateView = function() e.Calls.View = (e.Calls.View or 0) + 1 addon.Options.Window.RequestRefresh() end },
-        MerchantItemsContainer = { RequestUpdate = function() e.Calls.Items = (e.Calls.Items or 0) + 1 end },
+        MerchantItemsContainer = { LoadMaxNumItemSlots = function() e.Calls.Slots = (e.Calls.Slots or 0) + 1 end, RequestUpdate = function() e.Calls.Items = (e.Calls.Items or 0) + 1 end },
         MerchantFrame = { ClampTypedGrid = function() return 12, 9 end },
         TokenBanner = { Update = function() e.Calls.Tokens = (e.Calls.Tokens or 0) + 1 end },
         WindowMover = { GetOtherMover = function() return e.OtherMover end, Reset = function() e.Calls.Reset = true end,
@@ -189,6 +191,9 @@ end
 -- [[ Setting, saving and resetting ]] --
 local c = Client("enUS", true)
 local options, filters = c.Addon.Options, c.Addon.Filters
+c.Row("grid", "NumRows"):Set(9)
+Check("vendor closed: only the slots are made", tostring(c.Calls.View) .. " " .. tostring(c.Calls.Slots), "nil 1")
+c.MerchantFrame.Shown = true
 c.Row("grid", "NumRows"):Set(8)
 Check("rows saved", options.db.profile.NumRows, 8)
 Check("rows redraw", c.Calls.View, 1)
@@ -237,7 +242,8 @@ Check("reset position", c.Calls.Reset, true)
 c.Row("buttons", "ShowMinimapIcon"):Set(not options.db.profile.ShowMinimapIcon)
 Check("minimap icon follows", c.Calls.IconShow or c.Calls.IconHide, true)
 c.Row("tokens", "TokenBanner.Format"):Set("Need")
-Check("token banner redraws", c.Calls.Tokens, 1)
+Check("token banner redraws as the gear menu does", c.Calls.View, 3)
+c.MerchantFrame.Shown = false
 
 -- [[ Opening ]] --
 options:Open() options.Open() options:Open("nonsense") options:Open("tokens")
@@ -264,7 +270,7 @@ for _, set in ipairs({ { "Options", 2 }, { "Filters", 4 } }) do
     Check(set[1] .. " switched", profiles.Current(), "Second")
     profiles.Copy("Default") profiles.Reset() profiles.Switch("Default") profiles.Delete("Second")
     Check(set[1] .. " deleted", table.concat(profiles.List(), ","), "Default")
-    Check(set[1] .. " handler ran", (c.Calls.Icon - icons) .. " " .. (c.Calls.Mover - movers), "4 4")
+    Check(set[1] .. " handler ran", (c.Calls.Icon - icons) .. " " .. (c.Calls.Mover - movers), set[1] == "Options" and "4 4" or "0 0")
 end
 c.MerchantFrame.Shown = true
 local views = c.Calls.View
@@ -282,6 +288,17 @@ inject:AddTable(args, "Gone", { order = 92, type = "toggle", name = "Gone", hidd
 inject:AddTable(args, "Multi", { order = 93, type = "multiselect", name = "Multi", values = {}, get = Nothing })
 inject:AddTable(args, "Late", { order = 94, type = "group", name = "Group", handler = { Read = function(_, info) return info[#info] end, Write = function(_, _, v) asked = v end },
     get = "Read", set = "Write", disabled = function() return true end, args = { Inner = { type = "input", name = "Inner" } } })
+local alphaSet
+local function SetAsked(_, v) asked = v end
+inject:AddTable(args, "Rest", { order = 95, type = "group", name = "", disabled = true, plugins = { more = { Extra = { order = 1, type = "toggle", name = "Extra", get = Nothing, set = SetAsked } } }, args = {
+    Switch = { order = 1, type = "toggle", name = "Switch", disabled = false, confirm = true, confirmText = "Really?", get = Nothing, set = SetAsked },
+    Digits = { order = 2, type = "input", name = "Digits", pattern = "^%d+$", usage = "Only digits", get = function() return "1" end, set = SetAsked },
+    Faded = { order = 3, type = "color", name = "Faded", hasAlpha = true, get = function() return 0, 0, 0, 0.4 end, set = function(_, _, _, _, a) alphaSet = a end },
+    z = { type = "toggle", name = "Alpha", get = Nothing, set = SetAsked }, a = { type = "toggle", name = "Beta", get = Nothing, set = SetAsked },
+    End = { order = -1, type = "toggle", name = "Last", get = Nothing, set = SetAsked },
+} })
+inject:AddTable("General.args.Icon.args.Minimap.args", "Deep", { type = "toggle", name = "Deep", get = Nothing, set = SetAsked })
+inject:AddTable("Credits.args.SpecialThanks.args", "Line", { type = "description", name = "Thanks" })
 inject:AddTable("General.args", "Mine", { type = "group", name = "Mine", args = { Go = { type = "execute", name = "Go", func = function() asked = "go" end } } })
 local list, byName = {}, {}
 for _, element in ipairs(c.Config.GetElements("plugins")) do
@@ -295,15 +312,31 @@ Check("plugins in order", text:find("Header:Test Plugin, Loaded, Note:What it do
 Check("left out", byName.Multi, nil)
 Check("read-only", tostring(byName.Loaded:Get()) .. " " .. tostring(byName.Loaded:IsDisabled()), "true true")
 Check("choices", byName.Pick:GetValues()[2][2], "B")
-Check("asks for b only", tostring(byName.Pick:Confirm("b")) .. " " .. tostring(byName.Pick:Confirm("a")), "Sure? nil")
+Check("never repaired by the library", byName.Pick.Placeholder, "")
 byName.Pick:Set("c")
 Check("refused", value .. " " .. tostring(c.Message), "a Not c")
 byName.Pick:Set("b")
-Check("set", value, "b")
+Check("asks first", value .. " " .. tostring(c.Question), "a Sure?")
+c.Yes()
+Check("set after yes", value, "b")
+c.Question = nil
+byName.Pick:Set("a")
+Check("a needs no question", value .. " " .. tostring(c.Question), "a nil")
 byName.Tint:Set({ 0, 1, 0 })
 Check("color", table.concat(byName.Tint:Get(), " "), "0 1 0")
 Check("inherited get by name", byName.Inner:Get(), "Inner")
 Check("inherited disabled", byName.Inner:IsDisabled(), true)
+Check("its own disabled wins", byName.Switch:IsDisabled(), false)
+byName.Switch:Set(true)
+Check("a check box asks too", tostring(asked) .. " " .. c.Question, "nil Really?")
+byName.Digits:Set("abc")
+Check("pattern", tostring(asked) .. " " .. c.Message, "nil Only digits")
+byName.Digits:Set("12")
+Check("pattern met", asked, "12")
+byName.Faded:Set({ 1, 1, 1 })
+Check("transparency kept", alphaSet, 0.4)
+Check("below zero goes last, ties by name", text:find("Last, Header", 1, true) ~= nil and text:find("Alpha, Beta", 1, true) ~= nil, true)
+Check("a group's plugins table", byName.Extra ~= nil, true)
 byName.Inner:Set("x")
 Check("inherited set by name", asked, "x")
 byName.Go:Set()
@@ -318,9 +351,11 @@ Check("the same row on the next read", again, byName.Pick)
 local frame = { GetName = function() return "Krowi_Options_2_Window" end }
 c.Config.OnCreated(frame) c.Config.OnCreated(frame)
 Check("listed once", table.concat(c.UISpecialFrames, ","), "Krowi_Options_2_Window")
-local kaf = Client("enUS", true, nil, { KrowiAF_SpecialFrame = {} })
-kaf.Config.OnCreated(frame)
-Check("left to Achievement Filter", #kaf.UISpecialFrames, 0)
+for version, listed in pairs({ ["109.0"] = 0, ["105.0"] = 0, ["104.0"] = 1 }) do
+    local kaf = Client("enUS", true, nil, { KrowiAF_SpecialFrame = {}, KafVersion = version })
+    kaf.Config.OnCreated(frame)
+    Check("next to Achievement Filter " .. version, #kaf.UISpecialFrames, listed)
+end
 
 -- [[ A player's saved settings from 24.9 ]] --
 local old = Client("enUS", true, {

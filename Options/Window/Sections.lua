@@ -9,17 +9,19 @@ local L = addon.L
 -- this one, so what they define is read inside functions only.
 
 -- [[ What a changed setting updates ]] --
-local function RedrawGrid()
-    addon.Gui.OptionsButton.UpdateView()
+-- As after a change in the gear menu; with the vendor closed only the slots are made, and its next opening draws them
+function window.RedrawVendor()
+    if MerchantFrame:IsShown() then
+        addon.Gui.OptionsButton.UpdateView()
+    else
+        addon.Gui.MerchantItemsContainer:LoadMaxNumItemSlots()
+    end
 end
+local RedrawVendor = window.RedrawVendor
 
 -- On the next frame, once for the many ticks of a dragged color
 local function RedrawItems()
     addon.Gui.MerchantItemsContainer:RequestUpdate()
-end
-
-local function RedrawTokens()
-    addon.Gui.TokenBanner:Update()
 end
 
 -- [[ Rows ]] --
@@ -41,12 +43,12 @@ end
 local grid = {
     Header(L['Grid']),
     Setting{
-        Type = 'select', Path = {'Direction'}, Changed = RedrawGrid,
+        Type = 'select', Path = {'Direction'}, Changed = RedrawVendor,
         Label = L['Direction'], Description = L['Direction Desc'],
         Values = {{'Rows', L['Rows first']}, {'Columns', L['Columns first']}},
     },
     Setting{
-        Type = 'range', Path = {'NumRows'}, Changed = RedrawGrid,
+        Type = 'range', Path = {'NumRows'}, Changed = RedrawVendor,
         Label = L['Rows'], Description = L['Rows Desc'],
         Range = function()
             local _, maxRows = GetMaxGrid()
@@ -54,7 +56,7 @@ local grid = {
         end,
     },
     Setting{
-        Type = 'range', Path = {'NumColumns'}, Changed = RedrawGrid,
+        Type = 'range', Path = {'NumColumns'}, Changed = RedrawVendor,
         Label = L['Columns'], Description = L['Columns Desc'],
         Range = function()
             return 2, (GetMaxGrid()), 1
@@ -194,7 +196,7 @@ local abbreviations = {{'None', currencyL['None']}, {'1k', currencyL['1k']}, {'1
 
 local function Token(fields)
     fields.Path = {'TokenBanner', fields.Key}
-    fields.Changed = RedrawTokens
+    fields.Changed = RedrawVendor
     return Setting(fields)
 end
 

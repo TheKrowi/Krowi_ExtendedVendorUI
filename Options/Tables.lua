@@ -9,11 +9,31 @@ local options = addon.Options
 for _, page in ipairs({'General', 'Profiles', 'Plugins', 'Credits'}) do
     options.OptionsTable.args[page] = {type = 'group', name = addon.Util.L[page], args = {}}
 end
-for _, tab in ipairs({'Info', 'Icon', 'Options', 'BulkPurchase', 'CollectedItems', 'Window'}) do
-    options.OptionsTable.args.General.args[tab] = {type = 'group', args = {}}
+local function AddGroups(page, groups)
+    for name, inner in next, groups do
+        local group = {type = 'group', args = {}}
+        for _, innerName in ipairs(inner) do
+            group.args[innerName] = {type = 'group', inline = true, args = {}}
+        end
+        options.OptionsTable.args[page].args[name] = group
+    end
+end
+AddGroups('General', {
+    Info = {'General', 'Sources'},
+    Icon = {'Minimap'},
+    Options = {'OptionsButton'},
+    BulkPurchase = {'BulkPurchaseGroup'},
+    CollectedItems = {'MarkCollectedGroup'},
+    Window = {'Movable'},
+})
+AddGroups('Credits', {SpecialThanks = {}, Donations = {}, Localizations = {}})
+
+local function Redraw()
+    options.Window.RedrawVendor()
+    options.Window.RequestRefresh()
 end
 
--- Another profile, a copy or a reset, of the settings or of the filters: everything the settings drive follows
+-- Another settings profile, a copy or a reset: everything the settings drive follows
 local function OnProfileChanged()
     local profile = options.db.profile
     -- As addon.Icon:Load does at login; LibDBIcon keeps the position in the profile's own table
@@ -23,10 +43,7 @@ local function OnProfileChanged()
     if addon.Gui.WindowMover then -- The profile's remembered spot, or back to Blizzard's place without one
         addon.Gui.WindowMover.OnProfileChanged()
     end
-    if MerchantFrame:IsShown() then
-        addon.Gui.OptionsButton.UpdateView()
-    end
-    options.Window.RequestRefresh()
+    Redraw()
 end
 options.RefreshProfile = OnProfileChanged -- What /kevutest runs in place of a profile switch
 
@@ -34,7 +51,7 @@ tinsert(options.OptionsTables, {
     RegisterOptionsTable = function()
         addon.Filters:Load()
         for _, event in ipairs({'OnProfileChanged', 'OnProfileCopied', 'OnProfileReset'}) do
-            addon.Filters.db.RegisterCallback(options.Window, event, OnProfileChanged)
+            addon.Filters.db.RegisterCallback(options.Window, event, Redraw) -- The filters hold nothing about the window's place
         end
     end,
     OnProfileChanged = OnProfileChanged,

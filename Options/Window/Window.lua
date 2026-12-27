@@ -70,11 +70,19 @@ local function ResetSection(id)
 end
 
 -- [[ The tab ]] --
--- Escape closes the window. Krowi_AchievementFilter closes every tab's window itself, its enlarged pictures first, so the
--- window is not listed a second time while that addon is there.
+-- Escape closes the window. Krowi_AchievementFilter closes it itself since 105.0, which moved its options here, and its
+-- enlarged pictures first, so the window is not listed a second time next to that.
+local function ClosedByAchievementFilter()
+    if not KrowiAF_SpecialFrame then
+        return false
+    end
+    local version = C_AddOns.GetAddOnMetadata('Krowi_AchievementFilter', 'Version') or ''
+    return (tonumber(version:match('^%d+')) or 0) >= 105
+end
+
 local function OnCreated(frame)
     local name = frame:GetName()
-    if not KrowiAF_SpecialFrame and not tContains(UISpecialFrames, name) then
+    if not ClosedByAchievementFilter() and not tContains(UISpecialFrames, name) then
         tinsert(UISpecialFrames, name)
     end
 end

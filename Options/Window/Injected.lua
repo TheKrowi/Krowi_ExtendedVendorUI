@@ -4,7 +4,7 @@ local window = addon.Options.Window
 
 -- Options a plugin added through KrowiEVU.UtilApi.InjectOptions, as rows of the options window. The tables are AceConfig's,
 -- and so are the rules: get, set, func, hidden, disabled, confirm, validate and handler come from the option or from the
--- nearest group that has them, a text is a method of the handler, and children go by order and then by key.
+-- nearest group that has them, a text is a method of the handler, and children go by order and then by name.
 -- multiselect and keybinding have no row in the window and are left out.
 local rowTypes = {toggle = 'toggle', range = 'range', select = 'select', execute = 'execute', input = 'input', color = 'color'}
 
@@ -33,10 +33,10 @@ local function ReadCallback(option, field, ...)
     return Read(option, member, ...)
 end
 
--- Hidden or disabled by the option itself or by any group around it
-local function AnyGroup(option, field)
+-- Hidden by the option itself or by any group around it: a hidden group shows none of its options
+local function IsHidden(option)
     for _, node in ipairs(option.Chain) do
-        local member = node[field]
+        local member = node.hidden
         if type(member) == 'string' then
             local handler = option.Info.handler
             member = handler and handler[member] and handler[member](handler, option.Info)
@@ -54,8 +54,8 @@ local Injected = {}
 
 function Injected:GetLabel() return Read(self, self.Node.name) or '' end
 function Injected:GetDescription() return Read(self, self.Node.desc) or '' end
-function Injected:IsHidden() return AnyGroup(self, 'hidden') end
-function Injected:IsDisabled() return AnyGroup(self, 'disabled') end
+function Injected:IsHidden() return IsHidden(self) end
+function Injected:IsDisabled() return ReadCallback(self, 'disabled') and true or false end
 function Injected:GetDefault() return false end
 function Injected:IsChanged() return false end
 function Injected:Reset() end
@@ -94,32 +94,57 @@ function Injected:Get()
     return (ReadCallback(self, 'get'))
 end
 
-function Injected:Set(value)
-    if self.Type == 'execute' then
-        ReadCallback(self, 'func')
-        return
+-- Whether the plugin takes the value; what it says about one it refuses shows as the game's red error text
+local function IsValid(self, value)
+    local valid = true
+    local pattern = self.Type == 'input' and self.Node.pattern
+    if pattern and not strmatch(value, pattern) then
+        valid = Read(self, self.Node.usage) or false
+    elseif Inherited(self.Chain, 'validate') then
+        valid = ReadCallback(self, 'validate', value)
     end
-    if self.Type == 'color' then
-        ReadCallback(self, 'set', value[1], value[2], value[3], 1)
-        return
+    if valid == true then
+        return true
     end
-    if Inherited(self.Chain, 'validate') then
-        local valid = ReadCallback(self, 'validate', value)
-        if valid ~= true then
-            UIErrorsFrame:AddMessage(type(valid) == 'string' and valid or self:GetLabel(), 1, 0.1, 0.1)
-            return
-        end
-    end
-    ReadCallback(self, 'set', value)
+    UIErrorsFrame:AddMessage(type(valid) == 'string' and valid or self:GetLabel(), 1, 0.1, 0.1)
+    return false
 end
 
--- The question the window asks first. false and nil ask nothing; true asks with confirmText, or the name
-local function Confirm(self, value)
+-- The question to ask before a change. false and nil ask nothing; true asks with confirmText, or the name
+local function GetQuestion(self, value)
     local confirm = ReadCallback(self, 'confirm', value)
     if type(confirm) == 'string' then
         return confirm
     end
     return confirm and (self.Node.confirmText or self:GetLabel()) or nil
+end
+
+local function Apply(self, value)
+    if self.Type == 'execute' then
+        ReadCallback(self, 'func')
+    elseif self.Type == 'color' then
+        local _, _, _, alpha = ReadCallback(self, 'get') -- The window has no transparency: the plugin's stays
+        ReadCallback(self, 'set', value[1], value[2], value[3], alpha or 1)
+    else
+        ReadCallback(self, 'set', value)
+    end
+end
+
+-- The question is asked here for every type, in the window's footer: the library's own Confirm covers only dropdowns and
+-- buttons, and always asks. Until Yes the row shows the old value.
+function Injected:Set(value)
+    if self.Type ~= 'execute' and self.Type ~= 'color' and not IsValid(self, value) then
+        return
+    end
+    local question = GetQuestion(self, value)
+    if question then
+        window.Tab:GetFrame():AskConfirm(question, function()
+            Apply(self, value)
+            window.RequestRefresh()
+        end)
+        return
+    end
+    Apply(self, value)
 end
 
 local cache = setmetatable({}, {__mode = 'k'}) -- One option per table, so the window recognizes its row on the next read
@@ -132,8 +157,8 @@ local function NewInjected(node, chain, path)
     for name, method in next, Injected do
         option[name] = method
     end
-    if Inherited(chain, 'confirm') then
-        option.Confirm = Confirm
+    if node.type == 'select' then
+        option.Placeholder = '' -- Keeps the library from saving another choice for a value that is not in the list now
     end
     if node.type == 'color' then
         option.FormatValue = false
@@ -149,17 +174,35 @@ local function NewInjected(node, chain, path)
 end
 
 local function Children(node, info)
-    local list = {}
-    for key, child in next, node.args or {} do
-        local order = child.order
-        if type(order) == 'function' then
-            order = order(info)
+    local list, found = {}, {}
+    local function AddArgs(args)
+        for key, child in next, args do
+            if not found[key] then
+                found[key] = true
+                local order, name = child.order, child.name
+                if type(order) == 'function' then
+                    order = order(info)
+                end
+                if type(name) == 'function' then
+                    name = name(info)
+                end
+                tinsert(list, {Key = tostring(key), Node = child, Order = type(order) == 'number' and order or 100, Name = tostring(name or ''):upper()})
+            end
         end
-        tinsert(list, {Key = tostring(key), Node = child, Order = type(order) == 'number' and order or 100})
+    end
+    AddArgs(node.args or {})
+    for _, args in next, node.plugins or {} do
+        AddArgs(args)
     end
     table.sort(list, function(a, b)
         if a.Order ~= b.Order then
+            if (a.Order < 0) ~= (b.Order < 0) then
+                return b.Order < 0 -- Below zero counts from the end
+            end
             return a.Order < b.Order
+        end
+        if a.Name ~= b.Name then
+            return a.Name < b.Name
         end
         return a.Key < b.Key
     end)
