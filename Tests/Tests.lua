@@ -1591,7 +1591,10 @@ local function CheckRememberSearch(word)
     local function Open(rememberSearch)
         profile.RememberFilter, profile.RememberSearch, profile.RememberSearchBetweenVendors = false, rememberSearch, false
         if addon.Util.IsModern then
+            -- Secure before and not after: the game refreshed the window inside the call, on the addon's taint (2026-12-27-audit-bugs)
+            local before = issecurevariable(MerchantFrame, 'update')
             SetMerchantFilter(LE_LOOT_FILTER_ALL) -- What Blizzard's reset has done by then
+            Note(('MerchantFrame.update secure before SetMerchantFilter: %s, after: %s'):format(tostring(before), tostring((issecurevariable(MerchantFrame, 'update')))))
         end
         local ok, err = pcall(KrowiEVU_FilterButton.OnVendorOpened, KrowiEVU_FilterButton)
         profile.RememberFilter, profile.RememberSearchBetweenVendors, profile.RememberSearch = filter, between, text

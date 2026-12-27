@@ -29,3 +29,4 @@ None
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | Code review: a profile change shows the gear on the Buyback tab | `OptionsButtonMixin.lua` `ShowHide` (the option had it too); `/kevutest` buyback step | none: the check sits in the one function that shows the button |
+| Taint review: no hazard; whether `SetMerchantFilter` refreshes the window inside the call is unproven (older than this change) | `/kevutest` notes `MerchantFrame.update`'s security around the call | the run's answer goes to `CLAUDE.md`, Taint-sensitive areas, if it does |
