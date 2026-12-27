@@ -147,7 +147,7 @@ function filters:SetFilter(filter)
 	if addon.Util.IsModern then
 		SetMerchantFilter(filter)
 	end
-	if filter then
+	if filter and filter ~= _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] then -- The search text is not saved, so Search is not remembered
 		KrowiEVU_Filters = KrowiEVU_Filters or {}
 		KrowiEVU_Filters.LastFilter = filter
 	end

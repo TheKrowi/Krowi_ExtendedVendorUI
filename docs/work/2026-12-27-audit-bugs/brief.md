@@ -1,6 +1,6 @@
 # Brief: Bulk buying currencies, remembering a search and switching profiles work
 Asked by Krowi. Source: the audit of 2026-12-27 (five bugs), approved on 2026-12-27: "Yes." to "May I fix all five now?". No release is approved.
-Status: draft
+Status: signed (agent, 2026-12-27)
 
 ## What you want and why
 Five things a player notices are wrong:
@@ -32,6 +32,13 @@ None for Krowi: each setting does what its name says. Decided by the session:
 - With both options on, a kept search wins over the remembered filter, as today.
 - Fixing the profile switch does not redraw the grid of an open vendor window; the next draw takes the new rows and columns, as today.
 - Copied and reset profiles take the same path as a switched one.
+- The room is the total cap's only, as today; a weekly cap is not read. A currency sold per 5 with room for 12 offers 10. The room is worked out at the shift-click, not again at the purchase.
+- A currency capped by its total earned always comes with that total (never nil in the API); no fallback is built.
+- Picking another filter clears the search, as today, so there is nothing to keep. Another vendor while the window stays open is no opening: filter and search stay, as today.
+- On Classic, opening with Remember filter off still stores All as the last filter, as today; on Retail it does not.
+- A `/kevutest` check without a currency to read is a skip, and the unit test stands alone then.
+
+Brief check: 2026-12-27, 46 cases, no conflicts, 8 gaps, all answered above.
 
 ## Rollout
 1. A pull request into `main`, merged by the session after the review, the taint review and the in-game checks.

@@ -368,24 +368,40 @@ function KrowiEVU_FilterButtonMixin:CreateMenu(menu)
 	self:CreateCheckbox(menu, addon.L['Reverse order'], {'Sort', 'Reverse'})
 end
 
+-- The filter a vendor window opens with: a search that is kept, else the remembered filter, else the default one.
+-- Runs before the search box's own OnShow hook, which clears a search that is not kept
+function KrowiEVU_FilterButtonMixin:OnVendorOpened()
+	local search = _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH']
+	local keepSearch = addon.Filters:GetFilter() == search and KrowiEVU_SearchBox:KeepsSearch()
+	local lastFilter = addon.Options.db.profile.RememberFilter and KrowiEVU_Filters and KrowiEVU_Filters.LastFilter
+	if lastFilter == search then -- Saved by 24.9 and older
+		lastFilter = nil
+	end
+	local filter = lastFilter or (isModern and GetMerchantFilter() or LE_LOOT_FILTER_ALL)
+	KrowiEVU_SearchBox:SetPreviousFilter(filter)
+	if keepSearch then
+		addon.Filters:SetFilter(search)
+	elseif lastFilter or not isModern then
+		addon.Filters:SetFilter(filter)
+	else
+		addon.Filters:SyncFilter()
+	end
+	local text = GetLootFilterText(addon.Filters:GetFilter())
+	if isModern then
+		self:OverrideText(text)
+	else
+		self:SetText(text)
+	end
+end
+
 -- Hooks
 
 if isModern then
-	hooksecurefunc('ResetSetMerchantFilter', function(self)
-		if addon.Options.db.profile.RememberFilter and KrowiEVU_Filters.LastFilter then
-			addon.Filters:SetFilter(KrowiEVU_Filters.LastFilter)
-		else
-			addon.Filters:SyncFilter()
-		end
-		KrowiEVU_FilterButton:OverrideText(GetLootFilterText(addon.Filters:GetFilter()))
+	hooksecurefunc('ResetSetMerchantFilter', function()
+		KrowiEVU_FilterButton:OnVendorOpened()
 	end)
 else
-	MerchantFrame:HookScript('OnShow', function(self)
-		if addon.Options.db.profile.RememberFilter and KrowiEVU_Filters and KrowiEVU_Filters.LastFilter then
-			addon.Filters:SetFilter(KrowiEVU_Filters.LastFilter)
-		else
-			addon.Filters:SetFilter(LE_LOOT_FILTER_ALL)
-		end
-		KrowiEVU_FilterButton:SetText(GetLootFilterText(addon.Filters:GetFilter()))
+	MerchantFrame:HookScript('OnShow', function()
+		KrowiEVU_FilterButton:OnVendorOpened()
 	end)
 end
