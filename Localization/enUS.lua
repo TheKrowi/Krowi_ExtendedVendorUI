@@ -11,6 +11,7 @@ The options button can be shown again via {gameMenu} {arrow} {interface} {arrow}
 L["Arsenals"] = true
 L["Both"] = true
 L["Bulk Purchase"] = true
+L["Bulk purchase confirmation"] = "Buy %d × %s?"
 L["Buy"] = true
 L["Collected items"] = true
 L["Columns"] = true

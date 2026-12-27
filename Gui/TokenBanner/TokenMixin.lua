@@ -22,13 +22,13 @@ end
 function KrowiEVU_TokenMixin:OnEnter()
     GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
     if self.IsGold then
-        GameTooltip:AddLine('Total Gold Cost')
+        GameTooltip:AddLine(addon.L['Gold total'])
     elseif self.IsCurrency or self.IsItem then
         GameTooltip:SetHyperlink(self.Link)
     end
     GameTooltip_AddBlankLineToTooltip(GameTooltip)
-    GameTooltip:AddDoubleLine('Have', self.Have, 1, 1, 1, 1, 1, 1)
-    GameTooltip:AddDoubleLine('Need', self.Need, 1, 1, 1, 1, 1, 1)
+    GameTooltip:AddDoubleLine(addon.L['Have'], self.Have, 1, 1, 1, 1, 1, 1)
+    GameTooltip:AddDoubleLine(addon.L['Need'], self.Need, 1, 1, 1, 1, 1, 1)
     GameTooltip:Show()
 end
 

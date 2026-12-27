@@ -7,7 +7,9 @@ KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 08-10-13 ]] --
-L["Are you sure you want to hide the options button?"] = "Êtes-vous sûr de vouloir cacher le bouton des options ?"
+L["Are you sure you want to hide the options button?"] = [=[Êtes-vous sûr de vouloir cacher le bouton des options ?
+Le bouton des options peut être affiché à nouveau via {gameMenu} {arrow} {interface} {arrow} {addOns} {arrow} {addonName} {arrow} {general} {arrow} {options}]=]
+L["Bulk purchase confirmation"] = "Acheter %d × %s ?"
 L["Collected items"] = "Objets collectés"
 L["Columns"] = "Colonnes"
 L["Columns first"] = "Colonnes d'abord"
@@ -19,6 +21,8 @@ L["Enter the maximum item level"] = "Saisissez le niveau d'objet maximum (0 pour
 L["Enter the minimum item level"] = "Saisissez le niveau d'objet minimum (0 pour désactiver) :"
 L["Filters"] = "Filtres"
 L["Gear"] = "Équipement"
+L["Gold total"] = "Total d'or"
+L["Have"] = "Possédé"
 L["Hide collected"] = "Masquer les collectés"
 L["Hide sub-optimal armor"] = "Masquer les armures non optimales"
 L["Icon Left click"] = "pour ouvrir la fenêtre des hauts faits"
@@ -39,6 +43,7 @@ L["Minimum quality"] = "Qualité minimale"
 L["Mounts"] = "Montures"
 L["Movable"] = "Déplaçable"
 L["Moved by other addon"] = "{addon} déplace la fenêtre du marchand. Ses propres réglages décident si elle peut être déplacée."
+L["Need"] = "Requis"
 L["Only show"] = "Afficher uniquement"
 L["Only usable items"] = "Objets utilisables uniquement"
 L["Other"] = "Autre"

@@ -1,16 +1,16 @@
 # Brief: The smaller findings of the audit
 Asked by Krowi (2026-12-27: check the smaller findings and fix the real ones). Source: the audit of 2026-12-27.
-Status: draft
+Status: signed (agent, 2026-12-27)
 
 ## What you want and why
 The audit listed smaller problems that were read in the code and not proven. Each is checked against the code, the game's own source and recorded test runs. The real ones are fixed; the others are left alone with the reason written down.
 
 ## Done when
 1. Searching at a vendor asks the game for an item name that is not loaded yet, and shows the item once the name arrives and matches. Until then the item stays hidden. Evidence: `repro.lua`.
-2. Searching hides a currency for sale whose name does not match, and shows one whose name does. A currency without a name stays shown. Under every other filter a currency stays shown, as now. Evidence: `repro.lua`.
+2. Searching hides a currency for sale whose name does not match, and shows one whose name does. Any entry without an item id is treated the same way. One without a name stays shown. Under every other filter a currency stays shown, as now. Evidence: `repro.lua`.
 3. An empty search box under the Search filter shows every item, also one whose name is not loaded. Evidence: `repro.lua`.
-4. The tooltip of a token in the banner and the bulk purchase question use the addon's translations, and the question's text is in every locale file the repo has. Evidence: `repro.lua` for the question, a search for the English literals.
-5. A typed number of rows or columns is lowered to what fits on the whole screen, wherever the window stands, but never below the number the grid already has. The presets in the menu and saved grids stay as they are. Evidence: `repro.lua`.
+4. The tooltip of a token in the banner and the bulk purchase question use the addon's translations, and those texts (the question, "Gold total", "Have", "Need") are in every locale file the repo has. Evidence: `repro.lua`.
+5. A typed number of rows or columns is lowered to what fits on the whole screen, wherever the window stands. A grid that is already larger than that does not grow, and takes any smaller number as typed. The minimum stays 1 row and 2 columns, also on a screen that fits less. The presets in the menu and saved grids stay as they are. Evidence: `repro.lua`.
 6. The question about hiding the options button names the Options entry of the game menu, not Interface, on every client and in every language that shows the path; the French text gets the path it lacks. Evidence: `repro.lua`.
 7. `/kevutest` passes on Retail and Mists, without a Lua error of this addon.
 
@@ -28,7 +28,9 @@ All decided by the session.
 - **The missing translations of existing texts are their own item,** with every language, through CurseForge.
 - **The typed limit uses the whole screen, not the window's place,** because the prompt also opens from the minimap icon with no vendor open, and a window moved to the right would otherwise refuse a grid that fits.
 - **The prompt keeps saying 1-99 and 2-99.** The limit depends on the screen, and a second text for it would be one more to translate for a case few players meet.
-- **The tooltip says "Gold total",** the name the banner's option already has, instead of "Total Gold Cost", so no text is added for it.
+- **The tooltip says "Gold total",** the name the banner's option already has, instead of "Total Gold Cost", so no English text is added for it.
+
+Brief check: 2026-12-27, Sonnet, 50 cases, 1 conflict, 3 gaps: all four answered in checks 2, 4 and 5.
 
 ## Rollout
 One pull request into `main`. It ships with the next release, which waits for Krowi's go.

@@ -170,7 +170,13 @@ function filters:BuildList(list)
 	self:PrepareGear()
 	for i = 1, GetMerchantNumItems() do
 		local itemId = GetMerchantItemID(i)
-		if itemId == nil or (self:Validate(lootFilter, itemId) and self:ValidateGear(i, itemId)) then
+		local shown
+		if itemId then
+			shown = self:Validate(lootFilter, itemId, i) and self:ValidateGear(i, itemId)
+		else -- A currency for sale: in no category, so only a search leaves it out
+			shown = lootFilter ~= _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] or self:ValidateSearch(nil, i)
+		end
+		if shown then
 			tinsert(list, i)
 		end
 		if itemId then
@@ -422,7 +428,7 @@ function filters:Load()
 	self.db = LibStub('AceDB-3.0'):New('KrowiEVU_Filters', defaults, true)
 end
 
-function filters:Validate(lootFilter, itemId)
+function filters:Validate(lootFilter, itemId, index)
 	if lootFilter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_PETS'] then
 		return self:ValidatePetsOnly(itemId)
     elseif lootFilter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_MOUNTS'] then
@@ -442,7 +448,7 @@ function filters:Validate(lootFilter, itemId)
     elseif lootFilter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_CUSTOM'] then
 		return self:ValidateCustom(itemId)
     elseif lootFilter == _G[addon.Metadata.Prefix .. '_LE_LOOT_FILTER_SEARCH'] then
-		return self:ValidateSearch(itemId)
+		return self:ValidateSearch(itemId, index)
 	else
 		if self.IsPet(itemId) and addon.Filters.db.profile.HideCollected.Pets then
 			return not self.IsPetCollected(itemId)
@@ -1074,11 +1080,35 @@ do -- Custom
 end
 
 do -- Search
-	function filters:ValidateSearch(itemId)
-		local name = C_Item.GetItemInfo(itemId)
-		if name and strfind(name:lower(), KrowiEVU_SearchBox:GetText():lower(), 1, true) then
+	-- The name a currency for sale is drawn with (MerchantItemSlot.lua, Draw)
+	local function GetCurrencyName(index)
+		local info = addon.Gui.MerchantItemSlot.GetItemInfo(index)
+		if info and info.currencyID then
+			return (CurrencyContainerUtil.GetCurrencyContainerInfo(info.currencyID, info.numAvailable, info.name, info.texture, nil))
+		end
+		return info and info.name
+	end
+
+	-- itemId is nil for a currency. An item whose name is not loaded stays out until it arrives and the list is built again, as
+	-- for the sorts; a currency without a name stays in
+	function filters:ValidateSearch(itemId, index)
+		local text = KrowiEVU_SearchBox:GetText():lower()
+		if text == '' then
 			return true
 		end
-		return false
+		local name
+		if itemId then
+			name = C_Item.GetItemInfo(itemId)
+			if not name and not C_Item.IsItemDataCachedByID(itemId) then
+				C_Item.RequestLoadItemDataByID(itemId)
+				addon.Gui.MerchantItemSlot.WaitForItemInfo()
+			end
+		else
+			name = GetCurrencyName(index)
+		end
+		if not name then
+			return not itemId
+		end
+		return strfind(name:lower(), text, 1, true) ~= nil
 	end
 end

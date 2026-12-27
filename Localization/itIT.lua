@@ -9,6 +9,7 @@ KrowiEVU.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 08-10-13 ]] --
 L["Are you sure you want to hide the options button?"] = [=[Vuoi davvero nascondere il pulsante opzioni?
 Il pulsante può essere mostrato di nuovo da {gameMenu} {arrow} {interface} {arrow} {addOns} {arrow} {addonName} {arrow} {general} {arrow} {options}]=]
+L["Bulk purchase confirmation"] = "Acquistare %d × %s?"
 L["Collected items"] = "Oggetti collezionati"
 L["Columns"] = "Colonne"
 L["Columns first"] = "Prima colonne"
@@ -17,6 +18,8 @@ L["Custom color Desc"] = "Imposta il colore degli oggetti collezionati quando l'
 L["Enter the maximum item level"] = "Inserisci il livello oggetto massimo (0 per disattivare):"
 L["Enter the minimum item level"] = "Inserisci il livello oggetto minimo (0 per disattivare):"
 L["Gear"] = "Equipaggiamento"
+L["Gold total"] = "Oro totale"
+L["Have"] = "Posseduto"
 L["Hide collected"] = "Nascondi collezionati"
 L["Hide sub-optimal armor"] = "Nascondi armature non ottimali"
 L["Icon Left click"] = "Per le opzioni veloci."
@@ -36,6 +39,7 @@ L["Minimum item level"] = "Livello oggetto minimo"
 L["Minimum quality"] = "Qualità minima"
 L["Movable"] = "Spostabile"
 L["Moved by other addon"] = "{addon} sposta la finestra del mercante. Sono le sue impostazioni a decidere se si può trascinare."
+L["Need"] = "Necessario"
 L["Only usable items"] = "Solo oggetti utilizzabili"
 L["Options button"] = "Pulsante opzioni"
 L["Options Desc"] = "Apri le opzioni che sono visibili dal pulsante opzioni nella finestra del mercante"

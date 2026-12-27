@@ -12,6 +12,7 @@ L["Are you sure you want to hide the options button?"] = [=[是否隐藏设置�
 L["Arsenals"] = "军械库"
 L["Both"] = "全显示"
 L["Bulk Purchase"] = "批量购买"
+L["Bulk purchase confirmation"] = "购买 %d × %s？"
 L["Buy"] = "购买"
 L["Collected items"] = "已收集物品"
 L["Columns"] = "列数"

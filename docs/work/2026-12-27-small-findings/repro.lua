@@ -94,6 +94,9 @@ do
     for _, locale in ipairs({ "enUS", "deDE", "frFR", "itIT", "ruRU", "zhCN" }) do
         local text = Read("Localization/" .. locale .. ".lua"):match('L%["Bulk purchase confirmation"%] = "([^"]*)"')
         Check(locale .. " has it, with the amount before the item", text ~= nil and text:find("%%d.*%%s") ~= nil, true)
+        for _, key in ipairs({ "Gold total", "Have", "Need" }) do
+            Check(locale .. " has " .. key, Read("Localization/" .. locale .. ".lua"):find('L["' .. key .. '"] = ', 1, true) ~= nil, true)
+        end
     end
     local tooltip = Read("Gui/TokenBanner/TokenMixin.lua")
     Check("no English literal in the token tooltip", tooltip:find("Total Gold Cost", 1, true) or tooltip:find("Line%('") or false, false)
