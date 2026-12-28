@@ -40,4 +40,4 @@ None yet
 | Code review: Escape left the window open next to Achievement Filter before 105.0 | `Options/Window/Window.lua` | none: version-bound |
 | Taint review: nothing blocking; Blizzard's stack split window can close from more places | accepted, as on main | `CLAUDE.md`, Taint-sensitive areas |
 | Taint review: the window may stay behind the game's Settings when already open | `Options/Window/Window.lua` (Raise) | none: one spot |
-| Taint review: Escape with Settings, this window and the vendor open may close all of them | the Escape check in the game | open until that check |
+| Taint review: Escape with Settings, this window and the vendor open may close all of them | nothing: on Retail (2026-12-28, with Achievement Filter) one Escape closes the vendor, the bags and this window, and one closes the game's Settings with this window, as the game does with its own windows; no error, and the next Escape opens the game menu | none: checked |
