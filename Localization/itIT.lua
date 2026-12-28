@@ -22,8 +22,8 @@ L["Gold total"] = "Oro totale"
 L["Have"] = "Posseduto"
 L["Hide collected"] = "Nascondi collezionati"
 L["Hide sub-optimal armor"] = "Nascondi armature non ottimali"
-L["Icon Left click"] = "Per le opzioni veloci."
-L["Icon Right click"] = "Per opzioni."
+L["Icon Left click"] = "Apri le opzioni della finestra del mercante"
+L["Icon Right click"] = "Apri le opzioni"
 L["Make Window Movable"] = "Rendi la finestra spostabile"
 L["Make Window Movable Desc"] = "Permette di trascinare la finestra del mercante dallo sfondo nel punto che preferisci. Le altre finestre di Blizzard si aprono ancora accanto al suo posto originale."
 L["Mark collected items"] = "Evidenzia gli oggetti collezionati"
@@ -92,3 +92,90 @@ L["Settings page ways"] = "Si apre anche con /kevu e con un clic destro sull'ico
 L["Thousands Separator Desc"] = "Imposta che cosa separa le migliaia nelle quantità d'oro e di valuta."
 L["Token Format Desc"] = "Imposta che cosa mostra la barra per ogni valuta: quanto costano insieme gli oggetti dell'elenco, quanto hai, o entrambi."
 L["Vendor window"] = "Finestra del mercante"
+L["Arsenals"] = "Arsenali"
+L["Both"] = "Entrambi"
+L["Bulk Purchase"] = "Acquisto in blocco"
+L["Buy"] = "Acquista"
+L["Default filters"] = "Filtri predefiniti"
+L["Deselect All"] = "Deseleziona tutto"
+L["Direction"] = "Direzione"
+L["Enable bulk purchase"] = "Attiva l'acquisto in blocco"
+L["Enable bulk purchase Desc"] = "Fai clic tenendo premuto Maiusc su un oggetto del mercante per aprire la finestra di acquisto in blocco."
+L["Ensembles"] = "Completi"
+L["Enter housing quantity"] = "Inserisci la quantità di decorazioni (1-999):"
+L["Enter number of columns"] = "Inserisci il numero di colonne (2-99):"
+L["Enter number of rows"] = "Inserisci il numero di righe (1-99):"
+L["Filters"] = "Filtri"
+L["ForeverGamepadNotLoaded"] = "Extended Vendor UI non funziona con l'interfaccia per controller di WoW Forever, quindi non è stato caricato. Per usarlo, disattiva l'interfaccia per controller nella pagina Controller delle opzioni di gioco e digita /reload."
+L["ForeverGamepadReload"] = "L'interfaccia per controller di WoW Forever è attiva ed Extended Vendor UI non funziona con essa. Digita /reload per usare la finestra del mercante di Blizzard."
+L["Hide currencies you have none of"] = "Nascondi le valute che non possiedi"
+L["Housing"] = "Alloggi"
+L["Housing Quantity"] = "Quantità di decorazioni"
+L["Illusions"] = "Illusioni (sperimentale)"
+L["Max"] = "Max"
+L["Maximum purchase"] = "Acquisto massimo"
+L["Mounts"] = "Cavalcature"
+L["Nothing to repair"] = "Niente da riparare"
+L["Only show"] = "Mostra solo"
+L["Other"] = "Altro"
+L["Partial stack"] = "Pila parziale"
+L["Pets"] = "Mascotte"
+L["Plugin_EllesmereUI_Desc"] = [=[Questo plugin dà agli oggetti del mercante la skin del mercante di EllesmereUI e mostra i livelli oggetto.
+
+Non ci sono opzioni.]=]
+L["Plugin_EllesmereUI_ListModeNotLoaded"] = [=[Extended Vendor UI non funziona con la modalità elenco del mercante di EllesmereUI, quindi non è stato caricato.
+
+Per usare Extended Vendor UI, disattiva Show As List nelle opzioni del mercante di EllesmereUI.]=]
+L["Plugin_EllesmereUI_Name"] = "EllesmereUI"
+L["Plugin_ElvUI_Desc"] = [=[Ognuna delle opzioni qui sotto è controllata da ElvUI ed è puramente informativa.
+
+Per cambiarle, vai in Menu di gioco -> ElvUI -> Skins e seleziona le opzioni desiderate. Vedi in ogni opzione qui sotto che cosa selezionare.
+]=]
+L["Plugin_ElvUI_Name"] = "ElvUI"
+L["Plugin_ElvUI_SkinMerchant"] = "Skin del mercante"
+L["Plugin_ElvUI_SkinMerchant_Desc"] = [=[Applica la skin di ElvUI alla finestra del mercante.
+-> Blizzard + Merchant Frame]=]
+L["Plugin_ElvUI_SkinMiscFrames"] = "Skin di altri riquadri"
+L["Plugin_ElvUI_SkinMiscFrames_Desc"] = [=[Applica la skin di ElvUI al menu dei filtri e al menu delle opzioni.
+-> Blizzard + Misc Frames]=]
+L["Plugin_ElvUI_SkinTooltip"] = "Skin dei tooltip"
+L["Plugin_ElvUI_SkinTooltip_Desc"] = [=[Applica la skin di ElvUI ai tooltip.
+-> Blizzard + Tooltip]=]
+L["Plugin_GW2UI_Desc"] = [=[Questo plugin dà agli oggetti del mercante la skin del mercante di GW2 UI.
+
+Non ci sono opzioni.]=]
+L["Plugin_GW2UI_Name"] = "GW2 UI"
+L["Plugin_Scrap_Desc"] = [=[Questo plugin tiene il pulsante di Scrap dentro la finestra del mercante, accanto ai pulsanti di riparazione, sui client Classic.
+
+Non ci sono opzioni.]=]
+L["Plugin_Scrap_Name"] = "Scrap"
+L["Plugin_TransmogLootHelper_Desc"] = [=[Questo plugin tiene aggiornate le icone sovrapposte di Transmog Loot Helper sugli oggetti del mercante quando cambia la pagina, il filtro o la ricerca. Richiede Transmog Loot Helper 12.1.5-02 o successivo.
+
+Non ci sono opzioni.]=]
+L["Plugin_TransmogLootHelper_Name"] = "Transmog Loot Helper"
+L["Recipes"] = "Ricette"
+L["Recipes my other characters know"] = "Ricette conosciute dai miei altri personaggi"
+L["RememberFilter"] = "Ricorda il filtro"
+L["RememberSearch"] = "Ricorda la ricerca"
+L["RememberSearchBetweenVendors"] = "Ricorda la ricerca tra i mercanti"
+L["Repair all items with guild money"] = "Ripara tutti gli oggetti con il denaro della gilda"
+L["Reverse order"] = "Ordine inverso"
+L["Select All"] = "Seleziona tutto"
+L["Show Hide option"] = "Mostra l'opzione '{hide}'"
+L["Show Hide option Desc"] = "Mostra l'opzione '{hide}' nel menu a discesa del {optionsButton}."
+L["Show purchase confirmation"] = "Mostra la conferma d'acquisto"
+L["Show purchase confirmation Desc"] = "Mostra una finestra di conferma quando acquisti più di una pila."
+L["Sort by"] = "Ordina per"
+L["Sort_GoldPrice"] = "Prezzo in oro"
+L["Sort_Quality"] = "Qualità"
+L["Sort_TokenPrice"] = "Prezzo in valute"
+L["Sort_Vendor"] = "Ordine del mercante"
+L["Stack"] = "Pila"
+L["Stack purchase"] = "Acquisto per pila"
+L["Stack size"] = "Dimensione della pila"
+L["Token Banner"] = "Barra delle valute"
+L["Token Format"] = "Formato delle valute"
+L["Toys"] = "Giocattoli"
+L["Vendor has"] = "Il mercante ha"
+L["You can afford"] = "Puoi permetterti"
+L["You can fit"] = "Entrano nelle borse"

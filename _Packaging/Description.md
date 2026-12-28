@@ -28,7 +28,7 @@ Works on Retail, Mists of Pandaria Classic, Burning Crusade Anniversary, Classic
 
 The pet, appearance set and illusion filters are on Retail and WoW Forever, the housing filter on Retail only.
 
-### Fully translated into Chinese (Simplified), mostly into Russian, and partly into German, French and Italian
+### Translated into German, Spanish (Spain and Mexico), French, Italian, Korean, Portuguese (Brazil), Russian and Chinese (Simplified and Traditional)
 
 ### Compatibility
 - ElvUI and GW2 UI (not yet on WoW Forever)

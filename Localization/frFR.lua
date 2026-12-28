@@ -25,8 +25,8 @@ L["Gold total"] = "Total d'or"
 L["Have"] = "Possédé"
 L["Hide collected"] = "Masquer les collectés"
 L["Hide sub-optimal armor"] = "Masquer les armures non optimales"
-L["Icon Left click"] = "pour ouvrir la fenêtre des hauts faits"
-L["Icon Right click"] = "pour les options."
+L["Icon Left click"] = "Ouvrir les options de la fenêtre du marchand"
+L["Icon Right click"] = "Ouvrir les options"
 L["Make Window Movable"] = "Rendre la fenêtre déplaçable"
 L["Make Window Movable Desc"] = "Permet de faire glisser la fenêtre du marchand par son fond à l'endroit de votre choix. Les autres fenêtres de Blizzard s'ouvrent toujours à côté de son ancienne place."
 L["Mark collected items"] = "Marquer les objets collectés"
@@ -97,3 +97,84 @@ L["Settings page ways"] = "Elle s'ouvre aussi avec /kevu et avec un clic droit s
 L["Thousands Separator Desc"] = "Définit ce qui sépare les milliers dans les montants d'or et de monnaie."
 L["Token Format Desc"] = "Définit ce que la barre affiche pour chaque monnaie : le coût total des objets de la liste, ce que vous avez, ou les deux."
 L["Vendor window"] = "Fenêtre du marchand"
+L["Arsenals"] = "Arsenaux"
+L["Both"] = "Les deux"
+L["Bulk Purchase"] = "Achat en gros"
+L["Buy"] = "Acheter"
+L["Direction"] = "Direction"
+L["Enable bulk purchase"] = "Activer l'achat en gros"
+L["Enable bulk purchase Desc"] = "Maj-cliquez sur un objet du marchand pour ouvrir la fenêtre d'achat en gros."
+L["Ensembles"] = "Ensembles"
+L["Enter housing quantity"] = "Saisissez la quantité de décorations (1-999) :"
+L["Enter number of columns"] = "Saisissez le nombre de colonnes (2-99) :"
+L["Enter number of rows"] = "Saisissez le nombre de lignes (1-99) :"
+L["ForeverGamepadNotLoaded"] = "Extended Vendor UI ne fonctionne pas avec l'interface manette de WoW Forever, il n'est donc pas chargé. Pour l'utiliser, désactivez l'interface manette sur la page Manette des options du jeu et tapez /reload."
+L["ForeverGamepadReload"] = "L'interface manette de WoW Forever est activée, et Extended Vendor UI ne fonctionne pas avec elle. Tapez /reload pour utiliser la fenêtre du marchand de Blizzard."
+L["Hide currencies you have none of"] = "Masquer les monnaies que vous n'avez pas"
+L["Housing"] = "Logis"
+L["Housing Quantity"] = "Quantité de décorations"
+L["Illusions"] = "Illusions (expérimental)"
+L["Max"] = "Max."
+L["Maximum purchase"] = "Achat maximum"
+L["Nothing to repair"] = "Rien à réparer"
+L["Options button"] = "Bouton des options"
+L["Partial stack"] = "Pile partielle"
+L["Plugin_EllesmereUI_Desc"] = [=[Ce plugin donne aux objets du marchand l'apparence de marchand d'EllesmereUI et affiche les niveaux d'objet.
+
+Il n'y a pas d'options.]=]
+L["Plugin_EllesmereUI_ListModeNotLoaded"] = [=[Extended Vendor UI ne fonctionne pas avec le mode liste du marchand d'EllesmereUI, il n'est donc pas chargé.
+
+Pour utiliser Extended Vendor UI, désactivez Show As List dans les options de marchand d'EllesmereUI.]=]
+L["Plugin_EllesmereUI_Name"] = "EllesmereUI"
+L["Plugin_ElvUI_Desc"] = [=[Chacune des options ci-dessous est contrôlée par ElvUI et n'est affichée qu'à titre d'information.
+
+Pour les modifier, allez dans Menu du jeu -> ElvUI -> Skins et cochez les options voulues. Voyez pour chaque option ci-dessous ce qu'il faut cocher.
+]=]
+L["Plugin_ElvUI_Name"] = "ElvUI"
+L["Plugin_ElvUI_SkinMerchant"] = "Apparence du marchand"
+L["Plugin_ElvUI_SkinMerchant_Desc"] = [=[Applique l'apparence d'ElvUI à la fenêtre du marchand.
+-> Blizzard + Merchant Frame]=]
+L["Plugin_ElvUI_SkinMiscFrames"] = "Apparence des autres cadres"
+L["Plugin_ElvUI_SkinMiscFrames_Desc"] = [=[Applique l'apparence d'ElvUI au menu des filtres et au menu des options.
+-> Blizzard + Misc Frames]=]
+L["Plugin_ElvUI_SkinTooltip"] = "Apparence de l'infobulle"
+L["Plugin_ElvUI_SkinTooltip_Desc"] = [=[Applique l'apparence d'ElvUI aux infobulles.
+-> Blizzard + Tooltip]=]
+L["Plugin_GW2UI_Desc"] = [=[Ce plugin donne aux objets du marchand l'apparence de marchand de GW2 UI.
+
+Il n'y a pas d'options.]=]
+L["Plugin_GW2UI_Name"] = "GW2 UI"
+L["Plugin_Scrap_Desc"] = [=[Ce plugin garde le bouton de Scrap dans la fenêtre du marchand, à côté des boutons de réparation, sur les clients Classic.
+
+Il n'y a pas d'options.]=]
+L["Plugin_Scrap_Name"] = "Scrap"
+L["Plugin_TransmogLootHelper_Desc"] = [=[Ce plugin garde à jour les icônes de superposition de Transmog Loot Helper sur les objets du marchand quand la page, le filtre ou la recherche change. Il nécessite Transmog Loot Helper 12.1.5-02 ou une version plus récente.
+
+Il n'y a pas d'options.]=]
+L["Plugin_TransmogLootHelper_Name"] = "Transmog Loot Helper"
+L["Recipes"] = "Recettes"
+L["Recipes my other characters know"] = "Recettes que mes autres personnages connaissent"
+L["RememberFilter"] = "Mémoriser le filtre"
+L["RememberSearch"] = "Mémoriser la recherche"
+L["RememberSearchBetweenVendors"] = "Mémoriser la recherche entre les marchands"
+L["Repair all items with guild money"] = "Réparer tous les objets avec l'argent de la guilde"
+L["Reverse order"] = "Ordre inverse"
+L["Show Hide option"] = "Afficher l'option « {hide} »"
+L["Show Hide option Desc"] = "Affiche l'option « {hide} » dans le menu déroulant du {optionsButton}."
+L["Show options button"] = "Afficher le bouton des options"
+L["Show options button Desc"] = "Affiche / masque le bouton des options dans la fenêtre du marchand."
+L["Show purchase confirmation"] = "Afficher la confirmation d'achat"
+L["Show purchase confirmation Desc"] = "Affiche une fenêtre de confirmation quand vous achetez plus d'une pile."
+L["Sort by"] = "Trier par"
+L["Sort_GoldPrice"] = "Prix en or"
+L["Sort_Quality"] = "Qualité"
+L["Sort_TokenPrice"] = "Prix en monnaies"
+L["Sort_Vendor"] = "Ordre du marchand"
+L["Stack"] = "Pile"
+L["Stack purchase"] = "Achat par pile"
+L["Stack size"] = "Taille de la pile"
+L["Token Banner"] = "Barre des monnaies"
+L["Token Format"] = "Format des monnaies"
+L["Vendor has"] = "Le marchand a"
+L["You can afford"] = "Vous pouvez payer"
+L["You can fit"] = "Tient dans vos sacs"

@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - An options window for all settings, shared with the other Krowi addons: an overview, a search box, an explanation with each setting, and a button that puts a section back to its defaults. It opens with /kevu, a right click on the minimap icon, or the button in the game's Options
 - The options of Token Banner, Housing Quantity and the number of rows and columns are in the options window too, not only in the gear menu
+- Spanish (Spain and Mexico), Korean, Portuguese (Brazil) and Chinese (Traditional) translations
+- The missing texts in German, French, Italian, Russian and Chinese (Simplified)
 
 ### Fixed
 - Shift-clicking a currency at a vendor no longer gives an error, or uses the bag space of the item clicked before (Mists Classic, TBC Anniversary)
