@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - A typed number of rows or columns is limited to what fits on the screen
 - The token tooltip and the bulk purchase question show in your language
 - The question about hiding the options button names the right place in the game menu
+- Dragging the vendor window ends when combat starts, instead of a blocked action error when another addon has a button on it
 
 ## 24.9 - 2026-12-24
 ### Fixed
