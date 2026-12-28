@@ -108,7 +108,7 @@ local function Client(locale, isRetail, saved, more)
         e.Config, e.RealTab = config, create(config)
         return { Open = function(_, id) e.Opened[#e.Opened + 1] = id or "nil" end, IsShown = function() return e.WindowShown end,
             Refresh = function() e.Calls.Refresh = (e.Calls.Refresh or 0) + 1 end,
-            GetFrame = function() return { AskConfirm = function(_, text, onYes) e.Question, e.Yes = text, onYes end } end }
+            GetFrame = function() return { Raise = function() e.Calls.Raise = (e.Calls.Raise or 0) + 1 end, AskConfirm = function(_, text, onYes) e.Question, e.Yes = text, onYes end } end }
     end
     for _, path in ipairs(Manifest("Api/Files.xml")) do Load(path) end
     for _, path in ipairs(Manifest("Localization/Files.xml")) do Load(path) end
@@ -249,6 +249,7 @@ c.MerchantFrame.Shown = false
 options:Open() options.Open() options:Open("nonsense") options:Open("tokens")
 c.SlashCmdList.KEVU("") c.SlashCmdList.KEVU(" Grid ")
 Check("opened", table.concat(c.Opened, ","), "nil,nil,nil,tokens,nil,grid")
+Check("each time in front", c.Calls.Raise, 6)
 Check("lands on the overview", c.Config.Landing(), "overview")
 options.db.global.OptionsWindow.LastSection = "bulk"
 Check("then on the last section", c.Config.Landing(), "bulk")

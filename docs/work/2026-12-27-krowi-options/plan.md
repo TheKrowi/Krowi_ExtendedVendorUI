@@ -38,3 +38,6 @@ None yet
 | Code review: a token banner change left the window at the old height | `Options/Window/Sections.lua` (redraws as the gear menu does) | none: one mistake |
 | Code review: plugin rows: nearest `disabled`, former inline groups, a value not in the list, confirm on every type, transparency, `pattern`, `plugins`, negative order and ties by name | `Options/Tables.lua`, `Options/Window/Injected.lua` | `window-test.lua` checks each |
 | Code review: Escape left the window open next to Achievement Filter before 105.0 | `Options/Window/Window.lua` | none: version-bound |
+| Taint review: nothing blocking; Blizzard's stack split window can close from more places | accepted, as on main | `CLAUDE.md`, Taint-sensitive areas |
+| Taint review: the window may stay behind the game's Settings when already open | `Options/Window/Window.lua` (Raise) | none: one spot |
+| Taint review: Escape with Settings, this window and the vendor open may close all of them | the Escape check in the game | open until that check |

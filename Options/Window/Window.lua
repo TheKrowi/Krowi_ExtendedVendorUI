@@ -123,6 +123,7 @@ window.Tab = optionsLib.CreateWindow({
 -- Called with and without self; a section's id opens that section
 function options.Open(_, id)
     window.Tab:Open((sections[id] or id == 'overview') and id or nil)
+    window.Tab:GetFrame():Raise() -- Already open, it may lie behind the game's Settings
 end
 
 -- A setting changed outside the window: the gear and filter menus, the resize grip, a profile. On the next frame, so a
