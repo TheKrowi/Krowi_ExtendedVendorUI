@@ -220,7 +220,7 @@ local function FinishDrag(self, wasMoving)
     end
 end
 
-local function OnCombat(self)
+local function OnInterrupted(self)
     FinishDrag(self, true)
 end
 
@@ -233,7 +233,7 @@ function windowMover.OnMouseDown(self, button)
     -- StartMoving is protected, so none either if another addon made the window protected and combat runs; and BlizzMove
     -- makes the window unmovable when its vendor window entry is disabled mid-session (MakeFrameUnmovable), until a reload
     if windowMover.CanDrag() and not GetCursorInfo() and CanSetPoint() and self:IsMovable() then
-        drag.Start(self, OnCombat)
+        drag.Start(self, OnInterrupted)
     end
 end
 

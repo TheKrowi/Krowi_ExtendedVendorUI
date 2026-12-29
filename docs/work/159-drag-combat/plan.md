@@ -14,3 +14,4 @@ The brief, the decisions, the test addon and the proof of the timing are with th
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Taint review 2026-12-28 (both repos): no new taint path; its other findings are in the library's plan | nothing here | none |
