@@ -14,7 +14,6 @@ local sessionPosition -- {X, Y}: the spot for the rest of the session, nil while
 local blizzardPoint -- The last point the panel manager gave the window, for Reset
 local lastApplied -- {X, Y} as the addon last set it, to tell its own point from Blizzard's
 local mouseDownLeft, mouseDownTop
-local moving
 
 local MIN_ON_SCREEN_X, MIN_ON_SCREEN_Y = 40, 20 -- How much of the window's top strip always stays on screen
 local MIN_MOVE = 4 -- Pixels the window must move for a press on its background to count as a move, not a click
@@ -189,32 +188,13 @@ end
 -- OnMouseUp stop could miss. A spot is stored only when the window moved, also after BlizzMove or MoveAny moved it.
 -- Named on windowMover so /kevutest can drive a drag with the kit's mouse moves (StartMoving follows the cursor until it
 -- stops, whatever the buttons do)
-function windowMover.OnMouseDown(self, button)
-    if button ~= 'LeftButton' then
-        return
-    end
-    mouseDownLeft, mouseDownTop = self:GetLeft(), self:GetTop()
-    -- An item on the cursor is sold by Blizzard's OnMouseUp on the window (MerchantFrame.xml:620-628), so no drag then;
-    -- StartMoving is protected, so none either if another addon ever made the window protected in combat; and BlizzMove
-    -- makes the window unmovable when its vendor window entry is disabled mid-session (MakeFrameUnmovable), until a reload
-    if windowMover.CanDrag() and not GetCursorInfo() and CanSetPoint() and self:IsMovable() then
-        self:StartMoving()
-        moving = true
-    end
-end
+local drag = addon.Util.Drag
 
-function windowMover.IsMoving()
-    return moving or false
-end
-
-function windowMover.OnMouseUp(self, button)
-    if button ~= 'LeftButton' then
-        return
-    end
-    local wasMoving = moving
-    if moving then
-        moving = nil
-        self:StopMovingOrSizing()
+-- The drag is over: stores the spot when the window moved. When combat starts, Krowi_Util ends the drag just before the
+-- lockdown, in which the game blocks StopMovingOrSizing if another addon has a secure button on the window (#159); the
+-- window can still be placed then, and the player's own mouse-up afterwards finds nothing left to do.
+local function FinishDrag(self, wasMoving)
+    if wasMoving then
         self:SetUserPlaced(false) -- Keeps the client's layout cache off a UI panel
     end
     local downLeft, downTop = mouseDownLeft, mouseDownTop
@@ -240,11 +220,36 @@ function windowMover.OnMouseUp(self, button)
     end
 end
 
+local function OnInterrupted(self)
+    FinishDrag(self, true)
+end
+
+function windowMover.OnMouseDown(self, button)
+    if button ~= 'LeftButton' then
+        return
+    end
+    mouseDownLeft, mouseDownTop = self:GetLeft(), self:GetTop()
+    -- An item on the cursor is sold by Blizzard's OnMouseUp on the window (MerchantFrame.xml:620-628), so no drag then;
+    -- StartMoving is protected, so none either if another addon made the window protected and combat runs; and BlizzMove
+    -- makes the window unmovable when its vendor window entry is disabled mid-session (MakeFrameUnmovable), until a reload
+    if windowMover.CanDrag() and not GetCursorInfo() and CanSetPoint() and self:IsMovable() then
+        drag.Start(self, OnInterrupted)
+    end
+end
+
+function windowMover.IsMoving()
+    return drag.IsDragging(MerchantFrame)
+end
+
+function windowMover.OnMouseUp(self, button)
+    if button == 'LeftButton' then
+        FinishDrag(self, drag.Stop(self))
+    end
+end
+
 -- A drag that never got its mouse-up: the window closed (Escape, walking away), or a /kevutest step gave up
 function windowMover.StopMoving()
-    if moving then
-        moving = nil
-        MerchantFrame:StopMovingOrSizing()
+    if drag.Stop(MerchantFrame) then
         MerchantFrame:SetUserPlaced(false)
     end
 end
