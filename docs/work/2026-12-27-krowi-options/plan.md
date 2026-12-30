@@ -29,7 +29,8 @@ The agent's working file. No gate unless a layer adds one.
 - `/kevutest` on each client: 0 failed, no Lua errors
 
 ## Follow-ups
-None yet
+- The translations branch (`feature/2026-12-28-all-languages`) takes this branch's text changes of 2026-12-30: `Section Credits` became `Section About`, `Section Profiles` changed, and `Section Profiles Help`, `About`, `Filters profile`, `Other addons` and `Settings profile` are new, so its five new locale files need them
+- `/kevutest` with the renamed `about` step runs with the full tests, after Krowi's look
 
 ## Review findings
 | Finding | Fixed in | Lesson |
