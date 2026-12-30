@@ -1,11 +1,11 @@
 # Plan: the vendor window's drag ends when combat starts (#159)
-Status: building
+Status: merged, ships with 24.10
 
-The brief, the decisions, the test addon and the proof of the timing are with the library's side: [Krowi_Util `docs/work/2026-12-28-drag-combat`](https://github.com/TheKrowi/Krowi_Util/tree/feature/2026-12-28-drag-combat/docs/work/2026-12-28-drag-combat). This folder holds only what is this repo's own.
+The brief, the decisions, the test addon and the proof of the timing are with the library's side: [Krowi_Util `docs/work/2026-12-28-drag-combat`](https://github.com/TheKrowi/Krowi_Util/tree/main/docs/work/2026-12-28-drag-combat). This folder holds only what is this repo's own.
 
 ## What changes
 - `Gui/WindowMover.lua`: the drag starts and stops through Krowi_Util's `Drag`; what happens after a drag (`FinishDrag`) is one function for the mouse-up and for the start of combat.
-- `Libs/Krowi_Util`: the library's branch while it is tested; **moves to the 2.9 release before the merge**.
+- `Libs/Krowi_Util`: the 2.9 release (2026-12-30). Its Lua and XML are the tested `62162fc`'s, unchanged.
 
 ## Proof
 - `/kevutest` with this branch before the library's last change (`b6fff36`; that change is only in what runs at the start of combat, which `/kevutest` does not reach), 2026-12-29: Retail 226 passed, 0 failed, 4 skipped; Mists 5.5.4 197 passed, 0 failed, 5 skipped (what the vendor does not sell or do); no Lua error from the addon.

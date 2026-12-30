@@ -14,6 +14,9 @@ All notable changes to this project will be documented in this file.
 - The question about hiding the options button names the right place in the game menu
 - Dragging the vendor window ends when combat starts, instead of a blocked action error when another addon has a button on it
 
+### Changed
+- Krowi_Util library updated to 2.9
+
 ## 24.9 - 2026-12-24
 ### Fixed
 - Closing the vendor during a bulk purchase of several stacks stops the purchase, instead of buying another item at the next vendor you open
