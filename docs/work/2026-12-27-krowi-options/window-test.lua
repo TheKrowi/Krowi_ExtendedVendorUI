@@ -71,7 +71,7 @@ local function Client(locale, isRetail, saved, more)
     e.Settings = { RegisterCanvasLayoutCategory = function(_, name) e.Category = name return {} end, RegisterAddOnCategory = Nothing }
     e.UIParent, e.GameTooltip = Stub(), Stub()
     e.MerchantFrame = { Shown = false, IsShown = function(self) return self.Shown end }
-    e.KrowiEVU_OptionsButton = { ShowHide = function() e.Calls.ShowHide = (e.Calls.ShowHide or 0) + 1 end }
+    e.KrowiEVU_OptionsButton = { ShowHide = function() e.Calls.ShowHide = (e.Calls.ShowHide or 0) + 1 end, UpdateHighlight = function() e.Calls.Highlight = (e.Calls.Highlight or 0) + 1 end }
     e.hooksecurefunc = Nothing
     e.securecallfunction = function(f, ...) return f(...) end
     local anyColor = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1, colorStr = "ffffffff", hex = "|cffffffff", GenerateHexColor = function() return "ffffffff" end } end })
@@ -182,7 +182,7 @@ for _, isRetail in ipairs({ true, false }) do
         end
         Check(where .. " rows", rows, 27)
         Check(where .. " Housing Quantity hidden", c.Row("filter", "HousingQuantity"):IsHidden(), not isRetail)
-        Check(where .. " overview", #c.Config.GetElements("overview") > 5 and type(c.Config.SectionName("overview")), "string")
+        Check(where .. " overview", #c.Config.GetElements("overview") == 4 and type(c.Config.SectionName("overview")), "string") -- Two groups, each a heading and its cards
         Check(where .. " errors", table.concat(c.Errors, "\n"), "")
         Check(where .. " Settings page", c.Category, "Extended Vendor UI")
     end
@@ -274,9 +274,21 @@ for _, set in ipairs({ { "Options", 2 }, { "Filters", 4 } }) do
     Check(set[1] .. " handler ran", (c.Calls.Icon - icons) .. " " .. (c.Calls.Mover - movers), set[1] == "Options" and "4 4" or "0 0")
 end
 c.MerchantFrame.Shown = true
-local views = c.Calls.View
+local views, glows = c.Calls.View, c.Calls.Highlight
 options.RefreshProfile()
 Check("an open vendor redraws", c.Calls.View, views + 1)
+Check("the gear's glow follows the profile", c.Calls.Highlight, glows + 1)
+
+-- [[ A row that errors while its section resets ]] --
+do
+    local e = Client("enUS", true)
+    local rows, columns = e.Row("grid", "NumRows"), e.Row("grid", "NumColumns")
+    rows:Set(9) columns:Set(3)
+    rows.Changed = function() error("broken") end
+    e.Config.ResetSection("grid")
+    Check("the row after it still resets", e.Addon.Options.db.profile.NumColumns, 2)
+    Check("its error is reported once", #e.Errors, 1)
+end
 
 -- [[ What plugins add ]] --
 local inject = c.KrowiEVU.UtilApi.InjectOptions

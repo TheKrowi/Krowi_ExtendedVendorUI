@@ -21,13 +21,6 @@ local function GetElements(section)
 end
 
 -- [[ Overview ]] --
-local function Link(name, url)
-    return {
-        Kind = 'Link', Text = name, Detail = url,
-        OnClick = function() LibStub('Krowi_PopupDialog_2').ShowExternalLink(url) end,
-    }
-end
-
 local function OverviewElements()
     local elements = {}
     for _, group in ipairs(window.Groups) do
@@ -39,12 +32,6 @@ local function OverviewElements()
         tinsert(elements, {Kind = 'Header', Text = group.Name})
         tinsert(elements, {Kind = 'Cards', Cards = cards})
     end
-    tinsert(elements, {Kind = 'Header', Text = addon.Util.L['Info']})
-    tinsert(elements, {Kind = 'Note', Text = addon.Util.L['Version'] .. ': ' .. addon.Metadata.Version})
-    tinsert(elements, {Kind = 'Note', Text = addon.Util.L['Author'] .. ': ' .. addon.Metadata.Author})
-    tinsert(elements, Link(addon.Util.L['CurseForge'], addon.Metadata.CurseForge))
-    tinsert(elements, Link(addon.Util.L['Wago'], addon.Metadata.Wago))
-    tinsert(elements, Link(addon.Util.L['Discord'], addon.Util.Constants.DiscordInviteLink))
     return elements
 end
 
@@ -65,7 +52,9 @@ local function ChangedCount(id)
 end
 
 local function ResetSection(id)
-    EachChanged(id, function(option) option:Reset() end)
+    EachChanged(id, function(option) -- One that errors is reported, and the others still reset
+        xpcall(function() option:Reset() end, CallErrorHandler)
+    end)
     return false -- No setting needs a reload
 end
 
@@ -113,7 +102,7 @@ window.Tab = optionsLib.CreateWindow({
     end,
     GetHelp = function(id)
         local section = sections[id]
-        return section and {Title = section.Name, Blocks = {{Text = section.Text}}} or nil
+        return section and {Title = section.Name, Blocks = {{Text = section.Help or section.Text}}} or nil
     end,
     ResetSection = ResetSection,
     ChangedCount = ChangedCount,

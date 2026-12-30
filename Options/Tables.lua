@@ -40,6 +40,7 @@ local function OnProfileChanged()
     profile.Minimap.hide = not profile.ShowMinimapIcon
     LibStub('LibDBIcon-1.0'):Refresh(addonName .. 'LDB', profile.Minimap)
     KrowiEVU_OptionsButton:ShowHide()
+    KrowiEVU_OptionsButton:UpdateHighlight()
     if addon.Gui.WindowMover then -- The profile's remembered spot, or back to Blizzard's place without one
         addon.Gui.WindowMover.OnProfileChanged()
     end

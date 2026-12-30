@@ -1950,9 +1950,9 @@ steps = {
     OptionsStep('bulk'),
     OptionsStep('tokens'),
     OptionsStep('buttons'),
-    OptionsStep('profiles'),
     OptionsStep('plugins'),
-    OptionsStep('credits'),
+    OptionsStep('profiles'),
+    OptionsStep('about'),
     {
         -- A change in the options window reaches the vendor behind it, and one from the gear menu reaches the window
         Name = 'options-change',

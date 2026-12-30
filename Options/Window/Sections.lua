@@ -4,9 +4,10 @@ local window = addon.Options.Window
 local NewOption = window.NewOption
 local L = addon.L
 
--- The sections of the options window. Each has an Id, a Name, a Text (its card on the overview and its help), the Icon of
--- its card and its Elements: a list, or a function where they can change. The files in Gui/ and Filters.lua load after
--- this one, so what they define is read inside functions only.
+-- The sections of the options window, named and ordered as Krowi_AchievementFilter's where both have one. Each has an Id,
+-- a Name, a Text (its card on the overview, and its help without a Help of its own), the Icon of its card and its
+-- Elements: a list, or a function where they can change. The files in Gui/ and Filters.lua load after this one, so what
+-- they define is read inside functions only.
 
 -- [[ What a changed setting updates ]] --
 -- As after a change in the gear menu; with the vendor closed only the slots are made, and its next opening draws them
@@ -293,16 +294,30 @@ local function ProfileSet(name)
 end
 
 local profiles = {
-    Header(addon.Util.L['Options']),
+    Header(L['Settings profile']),
     ProfileSet('Options'),
-    Header(L['Filters']),
+    Header(L['Filters profile']),
     ProfileSet('Filters'),
 }
 
--- [[ Credits ]] --
-local function Credits()
+-- [[ About ]] --
+local function Link(name, url)
+    return {
+        Kind = 'Link', Text = name, Detail = url,
+        OnClick = function() LibStub('Krowi_PopupDialog_2').ShowExternalLink(url) end,
+    }
+end
+
+local function About()
     local credits = addon.Util.Credits
-    local elements = {}
+    local elements = {
+        Header(addon.Util.L['Info']),
+        {Kind = 'Note', Text = addon.Util.L['Version'] .. ': ' .. addon.Metadata.Version},
+        {Kind = 'Note', Text = addon.Util.L['Author'] .. ': ' .. addon.Metadata.Author},
+        Link(addon.Util.L['CurseForge'], addon.Metadata.CurseForge),
+        Link(addon.Util.L['Wago'], addon.Metadata.Wago),
+        Link(addon.Util.L['Discord'], addon.Util.Constants.DiscordInviteLink),
+    }
     for _, part in ipairs({
         {addon.Util.L['Special thanks'], credits.GetSpecialThanksAsTable()},
         {addon.Util.L['Donations'], credits.GetDonationsAsTable()},
@@ -326,12 +341,12 @@ window.Sections = {
     {Id = 'bulk', Name = L['Bulk Purchase'], Text = L['Section Bulk'], Icon = icons .. 'INV_Crate_01', Elements = bulkPurchase},
     {Id = 'tokens', Name = L['Token Banner'], Text = L['Section Tokens'], Icon = icons .. 'INV_Misc_Coin_01', Elements = tokenBanner},
     {Id = 'buttons', Name = L['Buttons'], Text = L['Section Buttons'], Icon = icons .. 'INV_Misc_Gear_01', Elements = buttons},
-    {Id = 'profiles', Name = addon.Util.L['Profiles'], Text = L['Section Profiles'], Icon = icons .. 'INV_Misc_GroupLooking', Elements = profiles},
-    {Id = 'plugins', Name = addon.Util.L['Plugins'], Text = L['Section Plugins'], Icon = icons .. 'INV_Misc_EngGizmos_01', Elements = window.InjectedElements},
-    {Id = 'credits', Name = addon.Util.L['Credits'], Text = L['Section Credits'], Icon = icons .. 'INV_Misc_Note_01', Elements = Credits},
+    {Id = 'plugins', Name = L['Other addons'], Text = L['Section Plugins'], Icon = icons .. 'INV_Misc_EngGizmos_01', Elements = window.InjectedElements},
+    {Id = 'profiles', Name = addon.Util.L['Profiles'], Text = L['Section Profiles'], Help = L['Section Profiles Help'], Icon = icons .. 'INV_Misc_GroupLooking', Elements = profiles},
+    {Id = 'about', Name = L['About'], Text = L['Section About'], Icon = icons .. 'INV_Misc_Note_01', Elements = About},
 }
 
 window.Groups = {
     {Name = L['Vendor window'], Sections = {'grid', 'window', 'filter', 'collected', 'bulk', 'tokens'}},
-    {Name = addon.Util.L['General'], Sections = {'buttons', 'profiles', 'plugins', 'credits'}},
+    {Name = addon.Util.L['General'], Sections = {'buttons', 'plugins', 'profiles', 'about'}},
 }
